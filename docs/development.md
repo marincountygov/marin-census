@@ -25,7 +25,7 @@ Keep this order in the document head:
 
 Place any application libraries before the script that consumes them, preserving deferred execution order. Do not load the old `shared/app-shell.js`, `shared/app-brand.css`, or a separate `vendor/pico.min.css` alongside the shell.
 
-The body contains the banner, header, `main#main`, footer, and Feedback components. Inside `main#main`, keep the app-owned `#start` section first and `<marin-app-info>` after it. Keep all component hosts in the initial HTML: shell version 1 initializes its shared behaviors once, not after later dynamic component insertion.
+The body contains the banner, header, `main#main`, and footer components; the footer draws the feedback link. An app with its own feedback form sets `feedback-url` on `marin-app-footer`; a page below the home page sets `app-url`. Inside `main#main`, keep the app-owned `#start` section first and `<marin-app-info>` after it. Keep all component hosts in the initial HTML: shell version 1 initializes its shared behaviors once, not after later dynamic component insertion.
 
 ### Application-owned content
 
@@ -111,7 +111,7 @@ When the app does need them, do not design the navigation or the results. Follow
 - **"Citing a document":** a document people quote has Citation in its Copy menu and, at the end of each numbered section, the same Copy link and Copy menu (Text, HTML, Markdown, Citation) scoped to that section. Every copy and download function is an item in the Copy or Download menu, never a separate button. Built by the generator and handled by one shared script. Reference: `marin-docs/guides/guide-actions.js`.
 - A document left off the lists is left off the navigation, the cards and every search file.
 
-When the app adds these, also take the pages below the home page into the shell (header, footer, Feedback, no breadcrumb), as `marin-docs` and `marin-budget` do.
+When the app adds these, also take the pages below the home page into the shell (header, footer, no breadcrumb), as `marin-docs` and `marin-budget` do.
 
 ## Test changes
 
