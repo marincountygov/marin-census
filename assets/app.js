@@ -393,6 +393,8 @@
     });
     $('dataset-facts').replaceChildren(el('dl', { className: 'details' }, facts.flat()));
     drawMeasureTable();
+    // Shown once the Dataset facts above it are in, so it is not pushed down when they arrive.
+    $('measures-region').hidden = false;
   }
 
   function drawMeasureTable() {
