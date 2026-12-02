@@ -51,11 +51,11 @@ HEARD = """(e) => {
 
 OBSCURED = """() => {
   const e = document.activeElement; const r = e.getBoundingClientRect();
-  if (!r.width || !r.height || e.closest('marin-app-feedback') || /^Skip to/.test((e.textContent || '').trim())) return false; // a skip link is shown by focus itself
+  if (!r.width || !r.height || /^Skip to/.test((e.textContent || '').trim())) return false; // a skip link is shown by focus itself
   const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
   if (!top) return true;
   const same = e.contains(top) || top.contains(e) || (top.closest('label') && top.closest('label') === e.closest('label'));
-  return !same && !top.closest('marin-app-feedback');
+  return !same;
 }"""
 
 
