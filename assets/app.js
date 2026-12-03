@@ -426,7 +426,7 @@
     const tab = currentTab();
     const place = new URLSearchParams(window.location.search).get('place');
     if (tab === 'start' && place && app.place) document.title = `${app.place.name} | Marin Census`;
-    else document.title = tab === 'start' ? 'Marin Census | County of Marin' : `${TAB_TITLES[tab]} | Marin Census`;
+    else document.title = tab === 'start' ? 'Marin Census | Marin County' : `${TAB_TITLES[tab]} | Marin Census`;
   }
 
   function syncPageTabs() {
