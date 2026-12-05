@@ -4,7 +4,7 @@
 //
 // What goes where (marin-ui "Filter column" and "Results header"):
 //   filter column  Search and Area types: what narrows which places show, and nothing else
-//   toolbar        sort (cards), layout (cards or table), then Copy, Copy link, Download and, last, Fullscreen
+//   toolbar        sort (cards), layout (cards or table), then the shell's Copy, Download, Share and, for the table, Expand
 //   address        keeps the filters (the column does), the layout and the sort
 // The table has a fixed set of columns, the headline measures. Choosing other measures, and comparing places, is for
 // the compare and reports tool; every measure is on a place's page and in the downloads.
@@ -30,8 +30,8 @@
     shown: [], // the measures the table has columns for
     filtered: [],
     place: null, // the place on show
-    fullscreenGroup: null, // the Fullscreen button of the list, which only the table has
-    measureSort: null, // { key, dir } on the Data tab's table
+    listActions: null, // the list's buttons: Expand is there only for the table
+    placeActions: null, // a place's buttons, whose files are named for the place
   };
 
   function el(tag, props = {}, ...children) {
@@ -87,73 +87,25 @@
   }
 
   // ---- the buttons above a table or a place ------------------------------------------------------------------
-  // Copy, Copy link and Download, then Fullscreen in a group of its own, as every table of a Marin app has them.
+  // The shell's action buttons (<marin-actions>): Copy, Download, Share and, for a table, Expand. The shell says what happened.
   //   spec.formats()   { text, html, markdown } of what is on screen
   //   spec.csv() / spec.json()   the file contents of Download
   //   spec.fileName    the name of the files
-  //   spec.fullscreen  the selector of what opens fullscreen, or none
-
-  let menuCount = 0;
-
-  function menu(kind, label, items) {
-    const id = `${kind}-panel-${++menuCount}`;
-    const toggle = el('button', { type: 'button', className: 'action-button menu-toggle', title: label }, svg(kind === 'copy'
-      ? '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
-      : '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>'));
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-controls', id);
-    toggle.setAttribute('aria-label', `${label}, choose a format`);
-    const caret = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    caret.setAttribute('class', 'menu-toggle__caret');
-    caret.setAttribute('viewBox', '0 0 16 16');
-    caret.setAttribute('aria-hidden', 'true');
-    caret.innerHTML = '<path d="M4 6l4 4 4-4"/>';
-    toggle.append(caret);
-    const panel = el('div', { id, className: 'menu-panel', hidden: true }, items.map(([name, attribute, value]) => {
-      const button = el('button', { type: 'button', textContent: name });
-      button.dataset.buttonKind = 'menu-item';
-      button.setAttribute(attribute, value);
-      return button;
-    }));
-    return el('div', { className: 'menu' }, toggle, panel);
-  }
+  //   spec.expand      the selector of what opens at the size of the screen, or none
 
   function actionBar(host, spec) {
-    const status = el('span', { className: 'doc-action-status', role: 'status' });
-    status.setAttribute('aria-live', 'polite');
-    const share = el('button', { type: 'button', className: 'action-button', title: 'Copy link' }, svg('<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'));
-    share.setAttribute('aria-label', 'Copy link');
-    // The order of every table's buttons: Copy, Copy link, Download, then Fullscreen in a group of its own.
-    const actions = el('div', { className: 'doc-actions' },
-      menu('copy', 'Copy', [['Text', 'data-copy-format', 'text'], ['HTML', 'data-copy-format', 'html'], ['Markdown', 'data-copy-format', 'markdown']]),
-      share,
-      menu('download', 'Download', [['Text', 'data-download-format', 'text'], ['HTML', 'data-download-format', 'html'], ['Markdown', 'data-download-format', 'markdown'], ['JSON', 'data-download', 'json'], ['CSV', 'data-download', 'csv']]),
-      status);
-    actions.dataset.fileName = spec.fileName;
-    share.addEventListener('click', async () => {
-      status.textContent = (await window.marinCopyText(window.location.href)) ? 'Link copied' : "Couldn't copy: copy the address bar link instead";
+    const group = document.createElement('marin-actions');
+    group.setAttribute('context', spec.expand ? 'table' : 'section');
+    host.replaceWith(group);
+    const part = (name) => () => spec.formats()[name];
+    return window.marinActions(group, {
+      actions: ['copy', 'download', 'share', ...(spec.expand ? ['expand'] : [])],
+      copy: ['text', 'html', 'markdown'],
+      download: ['csv', 'json', 'text', 'html', 'markdown'],
+      fileName: spec.fileName,
+      expand: spec.expand || null,
+      formats: { text: part('text'), html: part('html'), markdown: part('markdown'), csv: spec.csv, json: spec.json },
     });
-    window.marinFormatMenus(actions, () => spec.formats(), { fileName: spec.fileName, status });
-    actions.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-download]');
-      if (!button || !window.marinDownload) return;
-      const name = actions.dataset.fileName;
-      if (button.dataset.download === 'csv') window.marinDownload({ content: spec.csv(), name: `${name}.csv`, type: 'text/csv' });
-      else window.marinDownload({ content: spec.json(), name: `${name}.json`, type: 'application/json' });
-    });
-    const parts = [actions];
-    let fullscreen = null;
-    if (spec.fullscreen) {
-      const button = el('button', { type: 'button', className: 'action-button', title: 'Fullscreen' });
-      button.dataset.icon = 'maximize';
-      button.dataset.fullscreenTarget = spec.fullscreen;
-      button.setAttribute('aria-label', 'Fullscreen');
-      fullscreen = el('div', { className: 'action-group', role: 'group' }, button);
-      fullscreen.setAttribute('aria-label', 'Fullscreen');
-      parts.push(fullscreen);
-    }
-    host.replaceWith(...parts);
-    return { actions, fullscreen };
   }
 
   // ---- what Copy and Download hold ---------------------------------------------------------------------------
@@ -219,32 +171,15 @@
     return dir * (x - y);
   }
 
-  // The two sort buttons for cards: Population and Name. Pressing the pressed one reverses it.
-  const SORTS = {
-    'population-total': {
-      down: { label: 'Population, high to low', icon: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M11 4h10"/><path d="M11 8h7"/><path d="M11 12h4"/>' },
-      up: { label: 'Population, low to high', icon: '<path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="M11 12h4"/><path d="M11 16h7"/><path d="M11 20h10"/>' },
-    },
-    name: {
-      up: { label: 'Name, A to Z', icon: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M20 8h-5"/><path d="M15 10V6.5a2.5 2.5 0 0 1 5 0V10"/><path d="M15 14h5l-5 6h5"/>' },
-      down: { label: 'Name, Z to A', icon: '<path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="M15 4h5l-5 6h5"/><path d="M15 20v-3.5a2.5 2.5 0 0 1 5 0V20"/><path d="M20 18h-5"/>' },
-    },
-  };
+  // The cards' Sort group (<marin-sort>): Population and Name, each way. Its keys are the address's own sort values.
+  const SORT_CHOICES = [
+    { key: '-population-total', label: 'Population, high to low', icon: 'arrow-down-wide-narrow' },
+    { key: 'population-total', label: 'Population, low to high', icon: 'arrow-up-narrow-wide' },
+    { key: 'name', label: 'Name, A to Z', icon: 'arrow-down-a-z' },
+    { key: '-name', label: 'Name, Z to A', icon: 'arrow-down-z-a' },
+  ];
 
-  function drawSortButtons() {
-    document.querySelectorAll('#sort-group [data-sort]').forEach((button) => {
-      const key = button.dataset.sort;
-      const pressed = app.sort.key === key;
-      // Not pressed: the button offers its natural order. Pressed: it shows the order now on, and pressing it reverses it.
-      const natural = key === 'name' ? 1 : -1;
-      const dir = pressed ? app.sort.dir : natural;
-      const spec = SORTS[key][dir > 0 ? 'up' : 'down'];
-      button.setAttribute('aria-pressed', String(pressed));
-      button.setAttribute('aria-label', spec.label);
-      button.title = spec.label;
-      button.querySelector('svg').innerHTML = spec.icon;
-    });
-  }
+  const sortFromKey = (value) => ({ key: value.replace(/^-/, ''), dir: value.startsWith('-') ? -1 : 1 });
 
   // ---- cards -------------------------------------------------------------------------------------------------
 
@@ -281,16 +216,25 @@
     return node;
   }
 
+  // The shell sorts by the headings (marinSortTable) and says the new order; this script draws the rows in that order. The
+  // heading is drawn once, with the order it starts in; the shell keeps it from then on.
   function drawHead() {
-    const row = el('tr');
-    columnsOfTable().forEach((col) => {
-      const th = el('th', { scope: 'col' });
-      th.dataset.key = col.key;
-      th.setAttribute('aria-sort', app.sort.key === col.key ? (app.sort.dir > 0 ? 'ascending' : 'descending') : 'none');
-      th.append(el('button', { type: 'button', className: 'sort-button', textContent: col.label }));
-      row.append(th);
-    });
-    $('census-table').tHead.replaceChildren(row);
+    const table = $('census-table');
+    if (table.tHead.rows.length) return;
+    const now = (key) => (app.sort.key === key ? (app.sort.dir > 0 ? 'ascending' : 'descending') : 'none');
+    table.tHead.innerHTML = `<tr>${columnsOfTable().map((col) => `<th scope="col" aria-sort="${now(col.key)}"><button type="button" class="sort-button" data-sort-key="${col.key.replace(/[^\w-]/g, '')}"></button></th>`).join('')}</tr>`;
+    table.tHead.querySelectorAll('button').forEach((button, i) => { button.textContent = columnsOfTable()[i].label; });
+    window.marinSortTable(table);
+  }
+
+  // A sort chosen with the cards' Sort group: the table's heading is drawn again with it.
+  function forgetTableHead() {
+    const old = $('census-table');
+    if (!old.tHead.rows.length) return;
+    const table = old.cloneNode(false);
+    table.append(old.caption.cloneNode(true), document.createElement('thead'), document.createElement('tbody'));
+    old.replaceWith(table);
+    document.querySelectorAll('#census-table-scroll ~ .sort-status').forEach((line) => line.remove());
   }
 
   function drawRows() {
@@ -326,7 +270,7 @@
     $('census-cards').hidden = table;
     $('census-table-scroll').hidden = !table;
     $('sort-group').hidden = table; // the table sorts from its headings
-    if (app.fullscreenGroup) app.fullscreenGroup.hidden = !table;
+    if (app.listActions) window.marinActions(app.listActions, { actions: ['copy', 'download', 'share', ...(table ? ['expand'] : [])] });
     document.querySelectorAll('[data-layout]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.layout === app.layout)));
   }
 
@@ -336,17 +280,10 @@
     app.column.updateCounts(app.data.places);
     app.column.setResults(app.filtered.length, resultsLine());
     showLayout();
-    drawSortButtons();
     if (app.layout === 'table') { drawHead(); drawRows(); } else { drawCards(); }
     writeAddress();
   }
 
-  // A sort button of the cards starts at its natural order (name A to Z, population high to low); a table heading starts ascending.
-  function setSort(key, first) {
-    if (app.sort.key === key) app.sort = { key, dir: -app.sort.dir };
-    else app.sort = { key, dir: first };
-    update();
-  }
 
   function setLayout(layout) {
     if (app.layout === layout) return;
@@ -361,6 +298,8 @@
   // dollars, percent), so there is nothing to sort.
   function drawPlace(place) {
     app.place = place;
+    // The place's files are named for the place.
+    if (app.placeActions) window.marinActions(app.placeActions, { fileName: `marin-census-${place.id}` });
     $('place-heading').textContent = place.name;
     document.title = `${place.name} | Marin Census`;
     const level = F.confidence(app.data.source.confidenceLevel);
@@ -397,22 +336,20 @@
     $('measures-region').hidden = false;
   }
 
+  // The shell sorts the rows by the headings (marinSortTable), from each row's data-sort-cN.
   function drawMeasureTable() {
     const sortable = ['Topic', 'Unit', 'Census table']; // columns whose values repeat; a measure's name is its own
-    const head = el('tr');
-    MEASURE_HEAD.forEach((name, i) => {
-      const th = el('th', { scope: 'col' });
-      if (sortable.includes(name)) {
-        th.dataset.column = String(i);
-        th.setAttribute('aria-sort', app.measureSort && app.measureSort.key === i ? (app.measureSort.dir > 0 ? 'ascending' : 'descending') : 'none');
-        th.append(el('button', { type: 'button', className: 'sort-button', textContent: name }));
-      } else th.textContent = name;
-      head.append(th);
-    });
-    $('measures-table').tHead.replaceChildren(head);
-    let rows = measureRows();
-    if (app.measureSort) rows = rows.slice().sort((a, b) => app.measureSort.dir * a[app.measureSort.key].localeCompare(b[app.measureSort.key], 'en'));
-    $('measures-table').tBodies[0].replaceChildren(...rows.map((row) => el('tr', {}, el('th', { scope: 'row', textContent: row[0] }), row.slice(1).map((text) => el('td', { textContent: text })))));
+    const table = $('measures-table');
+    table.tHead.innerHTML = `<tr>${MEASURE_HEAD.map((name, i) => (sortable.includes(name)
+      ? `<th scope="col" aria-sort="none"><button type="button" class="sort-button" data-sort-key="c${i}"></button></th>`
+      : '<th scope="col"></th>')).join('')}</tr>`;
+    table.tHead.querySelectorAll('th').forEach((th, i) => { (th.querySelector('button') || th).textContent = MEASURE_HEAD[i]; });
+    table.tBodies[0].replaceChildren(...measureRows().map((row) => {
+      const tr = el('tr', {}, el('th', { scope: 'row', textContent: row[0] }), row.slice(1).map((text) => el('td', { textContent: text })));
+      row.forEach((text, i) => { tr.dataset[`sortC${i}`] = text; });
+      return tr;
+    }));
+    window.marinSortTable(table);
   }
 
   // ---- the tabs ----------------------------------------------------------------------------------------------
@@ -509,24 +446,21 @@
     const placeJson = (places) => JSON.stringify({ source: app.data.source, variables: app.data.variables, places }, null, 1) + '\n';
     const listFormats = () => { const { head, rows } = listRows(); return F.formats('Marin places', head, rows, sourceLine()); };
     const places = find('places');
-    const list = actionBar(places, {
-      fileName: places.dataset.fileName,
-      fullscreen: places.dataset.fullscreenTarget,
+    app.listActions = actionBar(places, {
+      fileName: 'marin-census-places',
+      expand: '#census-results-region',
       formats: listFormats,
       csv: () => F.csv(app.data, app.filtered),
       json: () => placeJson(app.filtered),
     });
-    app.fullscreenGroup = list.fullscreen;
     const place = find('place');
-    const placeBar = actionBar(place, {
+    app.placeActions = actionBar(place, {
       fileName: 'marin-census-place',
-      fullscreen: place.dataset.fullscreenTarget,
+      expand: '#place-table-region',
       formats: () => { const { head, rows } = placeRows(app.place); return F.formats(app.place.name, head, rows, sourceLine()); },
       csv: () => F.csv(app.data, [app.place]),
       json: () => placeJson([app.place]),
     });
-    // The place's files are named for the place.
-    placeBar.actions.addEventListener('click', () => { placeBar.actions.dataset.fileName = `marin-census-${app.place.id}`; }, true);
     actionBar(find('dataset'), {
       fileName: 'marin-census-all-places',
       formats: () => F.formats('Dataset', ['Item', 'Value'], datasetFacts(), sourceLine()),
@@ -536,7 +470,7 @@
     const measures = find('measures');
     actionBar(measures, {
       fileName: 'marin-census-measures',
-      fullscreen: measures.dataset.fullscreenTarget,
+      expand: '#measures-region',
       formats: () => F.formats('Measures', MEASURE_HEAD, measureRows()),
       csv: () => F.rowsCsv(MEASURE_HEAD, measureRows()),
       json: () => JSON.stringify(app.data.measures.map((m) => app.byId[m.id]), null, 1) + '\n',
@@ -576,22 +510,12 @@
     });
     app.column.addEventListener('marin-filter-change', update);
 
-    document.querySelectorAll('#sort-group [data-sort]').forEach((button) => button.addEventListener('click', () => setSort(button.dataset.sort, button.dataset.sort === 'name' ? 1 : -1)));
+    window.marinSort($('sort-group'), { choices: SORT_CHOICES, default: '-population-total' });
+    $('sort-group').addEventListener('marin-sort', (event) => { app.sort = sortFromKey(event.detail.key); forgetTableHead(); update(); });
     document.querySelectorAll('[data-layout]').forEach((button) => button.addEventListener('click', () => setLayout(button.dataset.layout)));
-    $('census-table').tHead.addEventListener('click', (event) => {
-      const th = event.target.closest('th[data-key]');
-      if (!th) return;
-      setSort(th.dataset.key, 1);
-      const again = $('census-table').tHead.querySelector(`th[data-key="${CSS.escape(th.dataset.key)}"] button`);
-      if (again) again.focus();
-    });
-    $('measures-table').tHead.addEventListener('click', (event) => {
-      const th = event.target.closest('th[data-column]');
-      if (!th) return;
-      const key = Number(th.dataset.column);
-      app.measureSort = { key, dir: app.measureSort && app.measureSort.key === key ? -app.measureSort.dir : 1 };
-      drawMeasureTable();
-      $('measures-table').tHead.querySelector(`th[data-column="${key}"] button`).focus();
+    $('census-table-scroll').addEventListener('marin-sort', (event) => {
+      app.sort = { key: event.detail.key, dir: event.detail.direction === 'ascending' ? 1 : -1 };
+      update();
     });
     const openPlace = (event) => {
       const link = event.target.closest('a[data-place]');
