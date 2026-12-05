@@ -33,21 +33,6 @@
   color: var(--app-muted);
 }
 
-/* A table opened at the size of the screen (assets/table-fullscreen.js): its buttons stay above it. */
-html.has-expanded {
-  overflow: hidden;
-}
-
-.is-expanded {
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  box-sizing: border-box;
-  overflow: auto;
-  padding: 1.5rem;
-  background: var(--pico-background-color, #fff);
-}
-
 /* The statistics. A value, and under it its margin of error or what it is out of. */
 .table-scroll {
   overflow-x: auto;
@@ -171,11 +156,6 @@ html.has-expanded {
   .mm-page-tabs a[aria-current="page"] {
     color: var(--app-accent);
   }
-}
-
-/* The buttons above a table: Copy link, Copy and Download sit in the toolbar with their own borders. */
-.action-toolbar .doc-actions {
-  margin: 0;
 }
 
 #data h3 {
@@ -323,7 +303,7 @@ html.has-expanded {
 }
 
 /* A table has a border and each cell has one, so rows and columns read as a grid: the same as Marin Budget's tables, on
-   the page and in Fullscreen. The table keeps its top and left edge and each cell its right and bottom edge, so a
+   the page and when expanded. The table keeps its top and left edge and each cell its right and bottom edge, so a
    sticky first column keeps its lines when the rest scrolls. */
 .table-scroll table {
   width: 100%;
@@ -443,7 +423,9 @@ details.drill > summary {
 .skip-to-report:not(:focus) {
   position: absolute;
   width: 1px;
+  min-width: 0;
   height: 1px;
+  min-height: 0;
   margin: -1px;
   padding: 0;
   border: 0;

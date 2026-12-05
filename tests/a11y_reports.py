@@ -132,11 +132,11 @@ def main():
         check(page.evaluate("document.title") == "Reports | Marin Census", f"the page title names the tab: {page.evaluate('document.title')!r}")
 
         # a menu closes with Escape and gives focus back
-        toggle = page.locator('#reports button[aria-label="Copy, choose a format"]')
+        toggle = page.locator("#report-preview-region > .action-toolbar [data-marin-action=copy]")
         toggle.click()
         check(toggle.get_attribute("aria-expanded") == "true", "a menu opens")
         page.keyboard.press("Escape")
-        check(toggle.get_attribute("aria-expanded") == "false" and page.evaluate("document.activeElement.getAttribute('aria-label')") == "Copy, choose a format", "Escape closes a menu and returns focus to its button")
+        check(toggle.get_attribute("aria-expanded") == "false" and page.evaluate("document.activeElement.dataset.marinAction") == "copy", "Escape closes a menu and returns focus to its button")
 
         # sections and the report are named
         check(page.locator(".report-section fieldset.report-fields").count() == 2, "each section's fields are a group named for the section")
@@ -195,7 +195,8 @@ def main():
                 page.wait_for_timeout(300)
             check(not page.evaluate("document.documentElement.scrollWidth > innerWidth + 1"), f"{label}: the page does not scroll sideways")
             clipped = page.evaluate("""() => [...document.querySelectorAll('#report-panel label, #report-panel legend, #report-panel summary, #report-panel button, #report-panel select, #report-panel .app-field')]
-                .filter((e) => e.getClientRects().length && e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible') // a visually hidden legend or skip link is 1 px on purpose.map((e) => (e.textContent || '').trim().slice(0, 20))""")
+                .filter((e) => e.getClientRects().length && e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible') /* a visually hidden legend or skip link is 1 px on purpose */
+                .map((e) => e.className + ': ' + (e.textContent || '').trim().slice(0, 20))""")
             check(not clipped, f"{label}: text is cut off in {clipped[:3]}")
             context.close()
 

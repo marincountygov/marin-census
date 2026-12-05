@@ -88,37 +88,12 @@
   // The charts drawn in the preview (Chart.js, as in Marin Mentions). A chart's picture (a PNG) is taken from the drawn
   // chart when a report is made for Copy or Download, so it is always the chart as it is on the page now.
   let live = [];
-  let chartItems = []; // the Charts items in the Copy and Download menus, shown when the report has charts
   const pictures = new Map();
 
   function capturePictures() {
     live.forEach(({ canvas, spec }) => {
       if (canvas.isConnected && canvas.clientWidth) pictures.set(spec.key, window.MarinCensusChart.exportImage(canvas, spec.title));
     });
-  }
-
-  const chartFile = (title) => `Marin Census - ${title} - ${window.marinReports.pacificToday()}.png`;
-
-  function downloadChart(item) {
-    window.MarinCensusChart.exportImage(item.canvas, item.spec.title).canvas.toBlob((blob) => {
-      if (blob) window.marinDownload({ content: blob, name: chartFile(item.spec.title) });
-    });
-  }
-
-  // Copy for every chart, as Mentions has it: each chart as a picture under its title and its words, through the shell's
-  // rich copy, so a paste into an email or a document keeps the pictures.
-  async function copyCharts() {
-    capturePictures();
-    const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    const items = live.filter((item) => pictures.get(item.spec.key) && pictures.get(item.spec.key).image);
-    if (!items.length) { announce('There are no charts to copy.'); return; }
-    const plain = items.map((item) => `${item.spec.title}\n${item.spec.summary}`).join('\n\n');
-    const html = `<div>${items.map((item) => {
-      const picture = pictures.get(item.spec.key);
-      return `<b>${esc(item.spec.title)}</b><br>${esc(item.spec.summary)}<br><img src="${picture.image}" alt="${esc(item.spec.title)}" width="${picture.width}" height="${picture.height}">`;
-    }).join('<br><br>')}</div>`;
-    const copied = await window.marinCopyRich(plain, html);
-    announce(copied ? 'Copied charts to clipboard.' : "Couldn't copy the charts. Download them as PNG instead.");
   }
 
   function currentReport() {
@@ -130,13 +105,15 @@
   }
 
   // A chart card as Mentions has it: an app card with the title as its heading and the chart on a canvas that has its name and
-  // its words for a screen reader. Copying and downloading the charts are items of the toolbar's Copy and Download menus. Drawn from our own numbers, with DOM calls
+  // its words for a screen reader. Each chart has the shell's Copy and Download buttons for its picture. Drawn from our own numbers, with DOM calls
   // that set text and never markup.
   function chartCard(chartSpec) {
     const canvas = ctx.el('canvas', { role: 'img' });
     canvas.setAttribute('aria-label', `${chartSpec.title}. ${chartSpec.summary}`);
     const card = ctx.el('section', { className: 'app-card report-chart' }, ctx.el('h3', { textContent: chartSpec.title }), ctx.el('div', { className: 'chart-box' }, canvas));
     if (chartSpec.note) card.append(ctx.el('p', { className: 'app-help-text', textContent: chartSpec.note }));
+    window.marinActions(card, { context: 'chart', for: card, actions: ['copy', 'download'], copy: ['image'], download: ['png'],
+      item: `the ${chartSpec.title} chart`, fileName: `Marin Census - ${chartSpec.title}` });
     // the same numbers as a table for a screen reader, in a wrapper that hides it from the eye
     const cell = (tag, value, scope) => { const node = ctx.el(tag, { textContent: value }); if (scope) node.setAttribute('scope', scope); return node; };
     const table = ctx.el('table', {}, ctx.el('thead', {}, ctx.el('tr', {}, cell('th', 'Place', 'col'), cell('th', chartSpec.title, 'col'))), ctx.el('tbody', {}, chartSpec.bars.map((b) => ctx.el('tr', {}, cell('th', b.label, 'row'), cell('td', b.detail)))));
@@ -210,7 +187,6 @@
       note.hidden = false;
     }
     drawReport(region, report);
-    chartItems.forEach((item) => { item.hidden = !live.length; });
     // The report is a region named by its own title, so a screen reader can jump to it.
     const heading = region.querySelector('h2');
     if (heading) {
@@ -581,9 +557,9 @@
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { pictures.clear(); preview(); });
 
     window.marinUpload({ button: $('open-report'), input: $('report-file'), accept: ['.json'], maxBytes: 4000000, overlay: false, onFile: openFile, onMessage: say });
-    const bar = ctx.actionBar(document.querySelector('[data-actions="report"]'), {
+    ctx.actionBar(document.querySelector('[data-actions="report"]'), {
       fileName: 'marin-census-report',
-      fullscreen: '#report-preview-region',
+      expand: '#report-preview-region',
       formats: () => {
         const report = currentReport();
         if (!report) return { text: '', html: '', markdown: '' };
@@ -592,18 +568,6 @@
       csv: () => csvText(window.marinReports.csvRows(currentReport() || { sections: [] })),
       json: () => window.marinReports.toJson(currentReport() || window.marinReports.create({}).report),
     });
-    // Every copy is an item of Copy and every download an item of Download, so a function is in one place. The charts are items too.
-    const addItem = (menu, label, run) => {
-      const toggle = bar.actions.querySelector(`.menu-toggle[aria-controls^="${menu}-panel"]`);
-      const item = ctx.el('button', { type: 'button', textContent: label, hidden: true });
-      item.dataset.buttonKind = 'menu-item';
-      item.addEventListener('click', run);
-      document.getElementById(toggle.getAttribute('aria-controls')).append(item);
-      chartItems.push(item);
-    };
-    addItem('copy', 'Charts', copyCharts);
-    // A tiny stagger between the downloads, as Mentions has: some browsers allow only one per tick.
-    addItem('download', 'Charts (PNG)', () => live.forEach((item, index) => setTimeout(() => downloadChart(item), index * 150)));
   }
 
   start();

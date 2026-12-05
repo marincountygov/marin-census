@@ -59,8 +59,8 @@ def main():
         page.get_by_role("button", name="Name, A to Z").click()
         require(cards.first.locator("h3").inner_text() == "Alto", "Name, A to Z starts with Alto")
         require("sort=name" in page.url, "the sort is in the address")
-        page.get_by_role("button", name="Name, A to Z").click()
-        require(page.locator("#sort-group [data-sort=name]").get_attribute("aria-label") == "Name, Z to A", "pressing the sort again reverses it")
+        page.get_by_role("button", name="Name, Z to A").click()
+        require(cards.first.locator("h3").inner_text() != "Alto" and "sort=-name" in page.url, "Name, Z to A reverses it")
         page.get_by_role("button", name="Population, high to low").click()
         require(cards.first.locator("h3").inner_text() == "Marin County", "Population, high to low starts with the county")
 
@@ -89,13 +89,13 @@ def main():
         expect(rows).to_have_count(95)
         require(page.locator("#census-count").inner_text().startswith("95 places"), "all areas should be 95 places")
         page.get_by_role("button", name="Median household income").click()
-        require(page.locator('th[data-key="median-household-income"]').get_attribute("aria-sort") == "ascending", "sort should be ascending")
+        require(page.locator('th:has(button[data-sort-key="median-household-income"])').get_attribute("aria-sort") == "ascending", "sort should be ascending")
         page.get_by_role("button", name="Median household income").click()
-        require(page.locator('th[data-key="median-household-income"]').get_attribute("aria-sort") == "descending", "sort should be descending")
+        require(page.locator('th:has(button[data-sort-key="median-household-income"])').get_attribute("aria-sort") == "descending", "sort should be descending")
 
-        page.locator('#census-toolbar button[aria-label="Download, choose a format"]').click()
+        page.locator('#census-toolbar [data-marin-action=download]').click()
         with page.expect_download() as download:
-            page.locator('#census-toolbar [data-download="csv"]').click()
+            page.locator('#census-toolbar [data-marin-action=download] + .menu-panel button[data-format=csv]').click()
         lines = Path(download.value.path()).read_text(encoding="utf-8-sig").splitlines()
         require(len(lines) == 95 * 62 + 1, f"CSV should have a row for each place and measure, has {len(lines) - 1}")
 
@@ -108,7 +108,6 @@ def main():
         require(page.locator("#census-places").is_hidden(), "the list hides on a place's page")
         require("90%" in page.locator("#place-tables thead").first.inner_text(), "the margin column names its confidence level")
         require("2020\u20132024" in page.locator("#place-source-heading ~ p").inner_text(), "the source names the period")
-        # the place's table has the same table functions: sort the measures, Download, Fullscreen
         # one table for each topic, each with a heading and a caption, and nothing to sort: the rows have different units
         require(page.locator("#place-tables table").count() == 10, "the place page has a table for each topic")
         require(page.locator("#place-tables h3").count() == 10, "each table has a heading")
@@ -116,19 +115,21 @@ def main():
         require(page.locator("#place-tables .sort-button").count() == 0, "the place's tables do not sort")
         require(page.locator("#place-tables tbody tr").count() == 41, "every measure has a row")
         require(page.locator('#place-tables th[scope="colgroup"]').count() == 0, "no heading row is squeezed into a table")
-        # Copy, Copy link and Download sit apart from Fullscreen, each with its own border
-        buttons = page.locator("#census-place .action-toolbar button[aria-label]").evaluate_all("els => els.map(e => e.getAttribute('aria-label'))")
-        require(buttons == ["Copy, choose a format", "Copy link", "Download, choose a format", "Fullscreen"], f"the place's buttons are {buttons}")
-        page.locator('#census-place button[aria-label="Copy, choose a format"]').click()
-        page.locator("#census-place").get_by_role("button", name="Markdown").first.click()
-        page.locator('#census-place button[aria-label="Download, choose a format"]').click()
+        # the shell's buttons: Copy, Download, Share and Expand
+        buttons = sorted(page.locator("#census-place .action-toolbar [data-marin-action]").evaluate_all("els => els.map(e => e.dataset.marinAction)"))
+        require(buttons == ["copy", "download", "expand", "share"], f"the place's buttons are {buttons}")
+        place_bar = "#census-place .action-toolbar"
+        page.locator(f"{place_bar} [data-marin-action=copy]").click()
+        page.locator(f"{place_bar} [data-marin-action=copy] + .menu-panel button[data-format=markdown]").click()
+        page.locator(f"{place_bar} .action-status").filter(has_text="Copied").wait_for(timeout=3000)  # Copy says so
+        page.locator(f"{place_bar} [data-marin-action=download]").click()
         with page.expect_download() as place_download:
-            page.locator('#census-place [data-download="csv"]').click()
+            page.locator(f"{place_bar} [data-marin-action=download] + .menu-panel button[data-format=csv]").click()
         require(place_download.value.suggested_filename == "marin-census-marin-city.csv", "the place's CSV is named for the place")
         place_lines = Path(place_download.value.path()).read_text(encoding="utf-8-sig").splitlines()
         require(len(place_lines) == 62 + 1, f"the place's CSV should have all 62 variables, has {len(place_lines) - 1}")
-        page.locator('#place-table-region [data-fullscreen-target]').click()
-        require(page.locator("#place-table-region.is-expanded").count() == 1, "the place's table opens fullscreen")
+        page.locator(f"{place_bar} [data-marin-action=expand]").click()
+        require(page.locator("#place-table-region.is-expanded").count() == 1, "the place's table expands")
         page.keyboard.press("Escape")
         page.go_back()
         page.wait_for_timeout(400)
@@ -286,22 +287,23 @@ def main():
         section.locator('[data-measure="vacancy-rate"]').check()
 
         # outputs: Copy, Download CSV and the report file
-        page.locator('#reports button[aria-label="Copy, choose a format"]').click()
-        page.locator("#reports").get_by_role("button", name="Markdown").first.click()
+        bar = "#report-preview-region > .action-toolbar"
+        page.locator(f"{bar} [data-marin-action=copy]").click()
+        page.locator(f"{bar} [data-marin-action=copy] + .menu-panel button[data-format=markdown]").click()
         markdown = page.evaluate("navigator.clipboard.readText()")
         require("| Place |" in markdown, "Copy Markdown holds the table")
         # the preview and what Copy holds are the same report: the first table's cells match
         md_rows = [[c.strip() for c in line.strip().strip("|").split(" | ")] for line in markdown.splitlines() if line.startswith("| ") and "---" not in line][: page.locator("#report-preview table").first.locator("tr").count()]
         shown_rows = page.locator("#report-preview table").first.evaluate("t => [...t.querySelectorAll('tr')].map((r) => [...r.children].map((c) => c.textContent.trim()))")
         require(md_rows == shown_rows, f"the preview matches Copy: {md_rows[:2]} vs {shown_rows[:2]}")
-        page.locator('#reports button[aria-label="Download, choose a format"]').click()
+        page.locator(f"{bar} [data-marin-action=download]").click()
         with page.expect_download() as csv_download:
-            page.locator('#reports [data-download="csv"]').click()
+            page.locator(f"{bar} [data-marin-action=download] + .menu-panel button[data-format=csv]").click()
         csv_text = Path(csv_download.value.path()).read_text(encoding="utf-8-sig")
         require("margin of error" in csv_text.splitlines()[0], f"the CSV has a margin column: {csv_text.splitlines()[0]}")
-        page.locator('#reports button[aria-label="Download, choose a format"]').click()
+        page.locator(f"{bar} [data-marin-action=download]").click()
         with page.expect_download() as file_download:
-            page.locator('#reports [data-download="json"]').click()
+            page.locator(f"{bar} [data-marin-action=download] + .menu-panel button[data-format=json]").click()
         saved = Path(file_download.value.path()).read_text(encoding="utf-8")
         require('"schema": "1.0"' in saved, "the report file is a report")
 
@@ -326,9 +328,6 @@ def main():
         sec.locator("input[data-kind=cdp]").uncheck()
         sec.locator("input[data-kind=county]").uncheck()
         sec.locator('[data-all="places"]').check()
-        page.locator('#reports button[aria-label="Copy, choose a format"]').click()
-        require(page.locator("#reports").get_by_role("button", name="Charts", exact=True).count() == 0 or page.locator("#reports").get_by_role("button", name="Charts", exact=True).is_hidden(), "Copy has no Charts item when the report has no chart")
-        page.keyboard.press("Escape")
         sec.locator('[data-field="chart"]').select_option("bars")
         require(sec.locator("[data-chart-group]").is_visible(), "choosing a chart shows its measures")
         require(page.locator("#report-preview .report-chart").count() == 1, "choosing a chart charts the first measure")
@@ -346,12 +345,10 @@ def main():
         require(legend == ["Estimate", "90% margin of error"], f"the chart has a legend: {legend}")
         require(page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).data.labels.length") == 11, "a bar for each place chosen")
         require(page.locator("#report-preview .report-chart + .table-scroll").count() == 0, "a chart has no table after it in the preview")
-        require(card.locator("button").count() == 0, "a chart card has no buttons of its own: its functions are in Copy and Download")
-        require(page.locator("#copy-charts-button, #download-all-png-button, [aria-label='Chart actions']").count() == 0, "there is no separate group of chart buttons")
-        page.locator('#reports button[aria-label="Download, choose a format"]').click()
+        require(card.locator("marin-actions[context=chart] [data-marin-action=copy]").count() == 1, "a chart card has the shell's Copy and Download for its picture")
         with page.expect_download() as download:
-            page.locator("#reports").get_by_role("button", name="Charts (PNG)").click()
-        require(download.value.suggested_filename.startswith("Marin Census - Poverty rate by place (percent) - ") and download.value.suggested_filename.endswith(".png"), f"the PNG is named: {download.value.suggested_filename}")
+            card.locator("marin-actions[context=chart] [data-marin-action=download]").click()
+        require(download.value.suggested_filename == "Marin Census - Poverty rate by place (percent).png", f"the PNG is named: {download.value.suggested_filename}")
         require(card.locator(".visually-hidden table tbody tr").count() == 11, "a table of the same numbers is there for a screen reader")
         require(card.locator(".visually-hidden").evaluate("(e) => e.getBoundingClientRect().width <= 1"), "and it is hidden from the eye")
         # several charts: one for each measure chosen
@@ -373,15 +370,9 @@ def main():
         sec.locator('[data-measure="median-age"]').check()
         sec.locator('[data-chart-measure="median-age"]').check()
         page.wait_for_timeout(500)
-        # Copy charts, as Mentions has it: every chart as a picture with its title and words
-        page.locator('#reports button[aria-label="Copy, choose a format"]').click()
-        page.locator("#reports").get_by_role("button", name="Charts", exact=True).click()
-        page.wait_for_timeout(300)
-        charts_text = page.evaluate("navigator.clipboard.readText()")
-        require("Poverty rate by place (percent)" in charts_text and "Median age by place (years)" in charts_text and "highest" in charts_text, f"Copy charts holds each chart's title and words: {charts_text[:80]!r}")
         # Copy HTML holds each chart as a picture with its words
-        page.locator('#reports button[aria-label="Copy, choose a format"]').click()
-        page.locator("#reports").get_by_role("button", name="HTML").first.click()
+        page.locator(f"{bar} [data-marin-action=copy]").click()
+        page.locator(f"{bar} [data-marin-action=copy] + .menu-panel button[data-format=html]").click()
         html = page.evaluate("navigator.clipboard.readText()")
         require(html.count('<img src="data:image/png;base64,') == 2 and "Poverty rate by place" in html, "Copy HTML holds both charts as pictures")
         # a chart that cannot be drawn (every place open-ended) says so instead of a zero bar
