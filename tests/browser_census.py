@@ -117,7 +117,7 @@ def main():
         require(page.locator('#place-tables th[scope="colgroup"]').count() == 0, "no heading row is squeezed into a table")
         # the shell's buttons: Copy, Download, Share and Expand
         buttons = sorted(page.locator("#census-place .action-toolbar [data-marin-action]").evaluate_all("els => els.map(e => e.dataset.marinAction)"))
-        require(buttons == ["copy", "download", "expand", "share"], f"the place's buttons are {buttons}")
+        require(buttons == ["bookmark", "copy", "download", "expand", "print", "share"], f"the place's buttons are {buttons}")
         place_bar = "#census-place .action-toolbar"
         page.locator(f"{place_bar} [data-marin-action=copy]").click()
         page.locator(f"{place_bar} [data-marin-action=copy] + .menu-panel button[data-format=markdown]").click()
