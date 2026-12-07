@@ -538,9 +538,7 @@
     window.addEventListener('popstate', () => { readAddress(); route(true); });
 
     loading.hidden = true;
-    $('census-places').hidden = false;
-    update();
-    route(false);
+    route(false); // shows the list or the place, and draws the list once
   }
 
   document.addEventListener('DOMContentLoaded', start);
