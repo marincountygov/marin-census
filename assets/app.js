@@ -92,14 +92,22 @@
   //   spec.csv() / spec.json()   the file contents of Download
   //   spec.fileName    the name of the files
   //   spec.expand      the selector of what opens at the size of the screen, or none
+  //   spec.wholePage   true where the group also carries the page's Bookmark and Print
+  //
+  // The host is a placeholder the group replaces, or the page's own <marin-actions> written in index.html.
+
+  const barActions = (wholePage, expand) => ['copy', 'download', 'share', ...(wholePage ? ['bookmark', 'print'] : []), ...(expand ? ['expand'] : [])];
 
   function actionBar(host, spec) {
-    const group = document.createElement('marin-actions');
-    group.setAttribute('context', spec.expand ? 'table' : 'section');
-    host.replaceWith(group);
+    const own = host.localName === 'marin-actions';
+    const group = own ? host : document.createElement('marin-actions');
+    if (!own) {
+      group.setAttribute('context', spec.expand ? 'table' : 'section');
+      host.replaceWith(group);
+    }
     const part = (name) => () => spec.formats()[name];
     return window.marinActions(group, {
-      actions: ['copy', 'download', 'share', ...(spec.expand ? ['expand'] : [])],
+      actions: barActions(spec.wholePage, spec.expand),
       copy: ['text', 'html', 'markdown'],
       download: ['csv', 'json', 'text', 'html', 'markdown'],
       fileName: spec.fileName,
@@ -270,7 +278,7 @@
     $('census-cards').hidden = table;
     $('census-table-scroll').hidden = !table;
     $('sort-group').hidden = table; // the table sorts from its headings
-    if (app.listActions) window.marinActions(app.listActions, { actions: ['copy', 'download', 'share', ...(table ? ['expand'] : [])] });
+    if (app.listActions) window.marinActions(app.listActions, { actions: barActions(true, table) });
     document.querySelectorAll('[data-layout]').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.layout === app.layout)));
   }
 
@@ -448,6 +456,7 @@
     const places = find('places');
     app.listActions = actionBar(places, {
       fileName: 'marin-census-places',
+      wholePage: true,
       expand: '#census-results-region',
       formats: listFormats,
       csv: () => F.csv(app.data, app.filtered),
@@ -456,6 +465,7 @@
     const place = find('place');
     app.placeActions = actionBar(place, {
       fileName: 'marin-census-place',
+      wholePage: true,
       expand: '#place-table-region',
       formats: () => { const { head, rows } = placeRows(app.place); return F.formats(app.place.name, head, rows, sourceLine()); },
       csv: () => F.csv(app.data, [app.place]),
