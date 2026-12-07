@@ -25,6 +25,32 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def test_one_draw(browser, base):
+    """The list is drawn once on load, as cards or as a table, and not at all for a link to a place."""
+    context = browser.new_context(bypass_csp=True, viewport={"width": 1280, "height": 900})
+    page = context.new_page()
+    # Count every card and table row put in the list, so a second draw on load shows up.
+    page.add_init_script('window.drawn = { "census-cards": 0, "census-rows": 0 }; new MutationObserver((changes) => changes.forEach((change) => { const key = change.target.id === "census-cards" ? "census-cards" : change.target.parentElement && change.target.parentElement.id === "census-table" && change.target.nodeName === "TBODY" ? "census-rows" : null; if (key) window.drawn[key] += [...change.addedNodes].filter((node) => node.nodeName === "LI" || node.nodeName === "TR").length; })).observe(document, { childList: true, subtree: true });')
+
+    def load(query, ready):
+        page.goto(base + query)
+        page.wait_for_selector(ready)
+        page.wait_for_load_state("networkidle")
+        return page.evaluate("window.drawn")
+
+    drawn = load("", "#census-cards li")
+    require(drawn == {"census-cards": 32, "census-rows": 0}, f"the cards are drawn once on load: {drawn}")
+    drawn = load("?view=table", "#census-table tbody tr")
+    require(drawn == {"census-cards": 0, "census-rows": 32}, f"the table is drawn once on load: {drawn}")
+    require(page.locator("#census-table thead th").count() == 12 and page.locator("#sort-group").is_hidden(), "a table link opens the table")
+    drawn = load("?place=marin-city", "#place-tables tbody tr")
+    require(drawn == {"census-cards": 0, "census-rows": 0}, f"a link to a place does not draw the list: {drawn}")
+    require(page.locator("#place-heading").inner_text() == "Marin City" and page.locator("#census-places").is_hidden(), "a link to a place opens the place")
+    drawn = load("?place=nowhere", "#census-cards li")
+    require(drawn == {"census-cards": 32, "census-rows": 0}, f"an unknown place draws the list once: {drawn}")
+    context.close()
+
+
 def main():
     handler = functools.partial(Quiet, directory=str(ROOT))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
@@ -39,6 +65,8 @@ def main():
         open_page.wait_for_selector("#census-cards li")
         require(open_page.locator(".gate").count() == 0 and open_page.locator("main").is_visible(), "the page is open with no login")
         open_page.close()
+
+        test_one_draw(browser, base)
 
         context = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write"])
         page = context.new_page()
