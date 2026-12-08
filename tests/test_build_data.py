@@ -23,7 +23,8 @@ class CensusData(unittest.TestCase):
         self.assertEqual(index["base"], "https://marincountygov.github.io/marin-census/")
         self.assertEqual(len(index["entries"]), len(DATA["places"]) + len(DATA["measures"]))
         novato = [e for e in index["entries"] if e["n"] == "Novato"]
-        self.assertEqual(novato, [{"k": "Statistic", "n": "Novato", "d": "City or town", "h": "?place=novato"}])
+        self.assertEqual(novato, [{"k": "Place", "n": "Novato", "w": "City or town", "h": "?place=novato"}])
+        self.assertEqual([e["k"] for e in index["entries"]], ["Place"] * len(DATA["places"]) + ["Measure"] * len(DATA["measures"]))
         self.assertTrue(all(e["h"].startswith("?place=") or e["h"] == "#data" for e in index["entries"]))
 
     def test_areas_by_kind(self):

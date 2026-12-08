@@ -202,9 +202,9 @@ def text(data):
 
 def search_index(data):
     """The list MarinOS search reads: every place (opens its page) and every measure (opens the Data tab).
-    Same shape as Marin Docs' list: k kind, n name, d description, h address under `base`."""
-    entries = [{"k": "Statistic", "n": p["name"], "d": p["kindLabel"], "h": f"?place={p['id']}"} for p in data["places"]]
-    entries += [{"k": "Statistic", "n": m["name"], "d": m["topic"], "h": "#data"} for m in data["measures"]]
+    Same shape as Marin Docs' list: k kind, n name, w what it is, d description, h address under `base`."""
+    entries = [{"k": "Place", "n": p["name"], "w": p["kindLabel"], "h": f"?place={p['id']}"} for p in data["places"]]
+    entries += [{"k": "Measure", "n": m["name"], "d": m["topic"], "h": "#data"} for m in data["measures"]]
     return {"schemaVersion": "1.0.0", "title": "Marin Census search list", "base": BASE, "entries": entries}
 
 
