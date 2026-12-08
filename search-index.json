@@ -4,817 +4,817 @@
  "base": "https://marincountygov.github.io/marin-census/",
  "entries": [
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Marin County",
-   "d": "County",
+   "w": "County",
    "h": "?place=marin-county"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Belvedere",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=belvedere"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Corte Madera",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=corte-madera"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Fairfax",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=fairfax"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Larkspur",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=larkspur"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Mill Valley",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=mill-valley"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Novato",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=novato"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Ross",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=ross"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "San Anselmo",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=san-anselmo"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "San Rafael",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=san-rafael"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Sausalito",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=sausalito"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Tiburon",
-   "d": "City or town",
+   "w": "City or town",
    "h": "?place=tiburon"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Alto",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=alto"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Black Point-Green Point",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=black-point-green-point-cdp"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Bolinas",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=bolinas"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Dillon Beach",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=dillon-beach"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Inverness",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=inverness"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Kentfield",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=kentfield"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Lagunitas-Forest Knolls",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=lagunitas-forest-knolls-cdp"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Lucas Valley-Marinwood",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=lucas-valley-marinwood-cdp"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Marin City",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=marin-city"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Muir Beach",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=muir-beach"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Nicasio",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=nicasio"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Point Reyes Station",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=point-reyes-station"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "San Geronimo",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=san-geronimo"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Santa Venetia",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=santa-venetia"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Sleepy Hollow",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=sleepy-hollow"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Stinson Beach",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=stinson-beach"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Strawberry",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=strawberry"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Tamalpais-Homestead Valley",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=tamalpais-homestead-valley-cdp"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Tomales",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=tomales"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Woodacre",
-   "d": "Census-designated place",
+   "w": "Census-designated place",
    "h": "?place=woodacre"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1011",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1011"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1012",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1012"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1021",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1021"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1022.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1022-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1022.03",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1022-03"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1031",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1031"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1032",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1032"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1041.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1041-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1041.03",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1041-03"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1041.04",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1041-04"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1042",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1042"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1043",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1043"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1050.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1050-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1050.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1050-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1060.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1060-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1060.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1060-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1070",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1070"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1081",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1081"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1082.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1082-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1082.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1082-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1090.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1090-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1090.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1090-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1101",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1101"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1102",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1102"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1110.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1110-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1110.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1110-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1121",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1121"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1122.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1122-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1122.03",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1122-03"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1122.04",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1122-04"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1130",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1130"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1141",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1141"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1142",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1142"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1150",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1150"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1160",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1160"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1170",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1170"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1181",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1181"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1191",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1191"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1192.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1192-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1192.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1192-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1200.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1200-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1200.02",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1200-02"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1211",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1211"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1212",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1212"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1220",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1220"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1230",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1230"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1241",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1241"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1242",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1242"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1250",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1250"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1261",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1261"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1262",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1262"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1270",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1270"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1281",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1281"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1282",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1282"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1290",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1290"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1302.01",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1302-01"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1302.03",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1302-03"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1302.04",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1302-04"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1311",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1311"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1321",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1321"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1322",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1322"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 1330",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-1330"
   },
   {
-   "k": "Statistic",
+   "k": "Place",
    "n": "Census Tract 9901",
-   "d": "Census tract",
+   "w": "Census tract",
    "h": "?place=census-tract-9901"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Total population",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Median age",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Population under age 18",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Share of population under age 18",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Population age 65 and over",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Share of population age 65 and over",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Total households",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Average household size",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Living alone rate",
    "d": "Population and households",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Foreign-born rate",
    "d": "Community",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Veteran rate",
    "d": "Community",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Disability rate",
    "d": "Community",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Hispanic or Latino rate",
    "d": "Community",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "White non-Hispanic rate",
    "d": "Community",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Language other than English at home rate",
    "d": "Language",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Limited English proficiency rate",
    "d": "Language",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Limited English speaking households rate",
    "d": "Language",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Median household income",
    "d": "Income and poverty",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Per capita income",
    "d": "Income and poverty",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Poverty rate",
    "d": "Income and poverty",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Child poverty rate",
    "d": "Income and poverty",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Senior poverty rate",
    "d": "Income and poverty",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Housing units",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Homeownership rate",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Vacancy rate",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Median home value",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Median gross rent",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Rent burden rate",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Owner cost burden rate",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Overcrowding rate",
    "d": "Housing",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Households without internet access rate",
    "d": "Digital access",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Broadband subscription rate",
    "d": "Digital access",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Households without a computer rate",
    "d": "Digital access",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Less than high school rate",
    "d": "Education",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Bachelor's degree or higher rate",
    "d": "Education",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Work-from-home rate",
    "d": "Transportation",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Public transit commute rate",
    "d": "Transportation",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Households without a vehicle rate",
    "d": "Transportation",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Labor force participation rate",
    "d": "Employment",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Unemployment rate",
    "d": "Employment",
    "h": "#data"
   },
   {
-   "k": "Statistic",
+   "k": "Measure",
    "n": "Uninsured rate",
    "d": "Health",
    "h": "#data"
