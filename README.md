@@ -1,6 +1,6 @@
 # Marin Census
 
-Public statistics about Marin's people and communities.
+Explore statistics about Marin's people and communities
 
 - **Audience:** County staff
 - **Owner:** County of Marin
