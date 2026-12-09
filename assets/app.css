@@ -80,42 +80,6 @@
   color: var(--app-muted);
 }
 
-#place-tables .census-cell,
-#place-tables td {
-  white-space: normal;
-}
-
-.census-source {
-  margin-top: 1.5rem;
-}
-
-.census-source h2 {
-  font-size: 1.125rem;
-}
-
-.mm-card .capital-figures {
-  display: block;
-  margin: 0;
-}
-
-.mm-card .capital-figures > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.5rem;
-  margin: 0 0 0.25rem;
-}
-
-.mm-card .capital-figures dt,
-.mm-card .capital-figures dd {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 400;
-}
-
-.mm-card .capital-figures dt {
-  color: var(--app-muted);
-}
-
 /* Keep a place's name and its area type on few lines in the table. */
 #census-table tbody th[scope="row"] {
   min-width: 9rem;
@@ -321,21 +285,17 @@
 }
 
 /* A place's tables, one for each topic, line up: the same four columns in each. */
-.place-topic h3 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 1.25rem;
-}
-
-#place-tables table {
+#census-place section table {
   table-layout: fixed;
+  min-width: 34rem;
 }
 
-#place-tables th:nth-child(1) {
+#census-place section th:nth-child(1) {
   width: 34%;
 }
 
-#place-tables th:nth-child(2),
-#place-tables th:nth-child(3) {
+#census-place section th:nth-child(2),
+#census-place section th:nth-child(3) {
   width: 20%;
 }
 

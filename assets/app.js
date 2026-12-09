@@ -6,8 +6,9 @@
 //   filter column  Search and Area types: what narrows which places show, and nothing else
 //   toolbar        sort (cards), layout (cards or table), then the shell's Copy, Download, Share and, for the table, Expand
 //   address        keeps the filters (the column does), the layout and the sort
-// The table has a fixed set of columns, the headline measures. Choosing other measures, and comparing places, is for
-// the compare and reports tool; every measure is on a place's page and in the downloads.
+// The table has a fixed set of columns, the headline measures, and Compare has the same ones. Choosing other measures is
+// for Reports; every measure is on a place's page and in the downloads. The shell draws the cards (marinCards), and a
+// place's page and the comparison (marinRecordPage).
 (() => {
   'use strict';
 
@@ -29,9 +30,9 @@
     sort: DEFAULT_SORT, // { key, dir }
     shown: [], // the measures the table has columns for
     filtered: [],
-    place: null, // the place on show
+    drawn: false, // the list on the page matches the filters, the layout and the sort
+    startTitle: document.title, // the Places tab's title: the list's, a place's or the comparison's
     listActions: null, // the list's buttons: Expand is there only for the table
-    placeActions: null, // a place's buttons, whose files are named for the place
   };
 
   function el(tag, props = {}, ...children) {
@@ -55,6 +56,7 @@
     const params = new URLSearchParams(window.location.search);
     app.layout = params.get('view') === 'table' ? 'table' : 'cards';
     const sort = params.get('sort');
+    app.sort = DEFAULT_SORT;
     if (sort) {
       const dir = sort.startsWith('-') ? -1 : 1;
       const key = sort.replace(/^-/, '');
@@ -79,14 +81,7 @@
     return app.data.source.label;
   }
 
-  function drawSource() {
-    const { label, url } = app.data.source;
-    document.querySelectorAll('[data-census-source]').forEach((p) => {
-      p.replaceChildren(url ? el('a', { href: url, textContent: label }) : label);
-    });
-  }
-
-  // ---- the buttons above a table or a place ------------------------------------------------------------------
+  // ---- the buttons above a table ------------------------------------------------------------------
   // The shell's action buttons (<marin-actions>): Copy, Download, Share and, for a table, Expand. The shell says what happened.
   //   spec.formats()   { text, html, markdown } of what is on screen
   //   spec.csv() / spec.json()   the file contents of Download
@@ -191,15 +186,16 @@
 
   // ---- cards -------------------------------------------------------------------------------------------------
 
+  const placeLink = (place) => `?place=${encodeURIComponent(place.id)}`;
+
   function drawCards() {
     const population = app.byId['population-total'];
-    const cards = app.filtered.map((place) => {
-      const link = el('a', { href: `?place=${encodeURIComponent(place.id)}`, textContent: place.name });
-      link.dataset.place = place.id;
-      const figure = el('dl', { className: 'capital-figures' }, el('div', {}, el('dt', { textContent: 'Population' }), el('dd', { textContent: F.entry(population, place).text })));
-      return el('li', { className: 'app-card mm-card' }, el('h3', { className: 'mm-card__title' }, link), figure);
-    });
-    $('census-cards').replaceChildren(...cards);
+    $('census-cards').innerHTML = window.marinCards(app.filtered.map((place) => ({
+      id: place.id,
+      name: place.name,
+      href: placeLink(place),
+      figures: [['Population', F.entry(population, place).text]],
+    })), { compare: true });
   }
 
   // ---- the table ---------------------------------------------------------------------------------------------
@@ -248,9 +244,7 @@
   function drawRows() {
     const rows = app.filtered.map((place) => {
       const tr = el('tr');
-      const link = el('a', { href: `?place=${encodeURIComponent(place.id)}`, textContent: place.name });
-      link.dataset.place = place.id;
-      tr.append(el('th', { scope: 'row' }, link), el('td', { textContent: place.kindLabel }));
+      tr.append(el('th', { scope: 'row' }, el('a', { href: placeLink(place), textContent: place.name })), el('td', { textContent: place.kindLabel }));
       app.shown.forEach((v) => tr.append(cell(v, place)));
       return tr;
     });
@@ -283,6 +277,8 @@
   }
 
   function update() {
+    app.drawn = !$('census-places').hidden;
+    if (!app.drawn) return; // a place's page is on show: the list is drawn when it comes back
     app.shown = shownMeasures();
     app.filtered = app.column.filter(app.data.places).slice().sort(compare);
     app.column.updateCounts(app.data.places);
@@ -301,34 +297,64 @@
 
   // ---- one place ---------------------------------------------------------------------------------------------
 
-  // One table for each topic, each with a heading and a caption, so a screen reader can move from table to table and
-  // hear what each is. The rows are the measures in the order of topics.json: they are in different units (people,
-  // dollars, percent), so there is nothing to sort.
-  function drawPlace(place) {
-    app.place = place;
-    // The place's files are named for the place.
-    if (app.placeActions) window.marinActions(app.placeActions, { fileName: `marin-census-${place.id}` });
-    $('place-heading').textContent = place.name;
-    document.title = `${place.name} | Marin Census`;
-    const level = F.confidence(app.data.source.confidenceLevel);
-    const tables = app.data.topics.map((topic) => {
-      const head = el('tr', {}, ...['Measure', 'Estimate', `Margin of error (${level})`, 'Out of'].map((t) => el('th', { scope: 'col', textContent: t })));
-      const body = el('tbody');
-      app.data.measures.filter((m) => m.topic === topic.name).forEach((m) => {
-        const v = app.byId[m.id];
-        const e = F.entry(v, place);
-        const estimate = el('td', { className: `census-cell census-cell--${e.kind}` }, el('span', { className: 'census-value', textContent: e.text }));
-        if (e.kind === 'missing' && e.reason) estimate.append(el('span', { className: 'census-margin', textContent: e.reason }));
-        const tr = el('tr', {}, el('th', { scope: 'row', textContent: v.name }), estimate, el('td', { textContent: e.margin }));
-        const denominator = v.denominator && app.byId[v.denominator];
-        const out = denominator ? F.entry(denominator, place) : null;
-        tr.append(el('td', {}, out ? [el('span', { className: 'census-value', textContent: out.text }), el('span', { className: 'census-margin', textContent: denominator.name })] : null));
-        body.append(tr);
-      });
-      const table = el('table', {}, el('caption', { className: 'visually-hidden', textContent: `${place.name}: ${topic.name}` }), el('thead', {}, head), body);
-      return el('section', { className: 'place-topic' }, el('h3', { textContent: topic.name }), el('div', { className: 'table-scroll' }, table));
+  const placeJson = (places) => JSON.stringify({ source: app.data.source, variables: app.data.variables, places }, null, 1) + '\n';
+
+  // A value, and under it its margin of error or what it is out of.
+  const stacked = (value, small) => [el('span', { className: 'census-value', textContent: value }), small ? el('span', { className: 'census-margin', textContent: small }) : null].filter(Boolean);
+
+  // What is on a place's page; the shell draws it. One table for each topic. The rows are the measures in the order of
+  // topics.json: they are in different units (people, dollars, percent), so there is nothing to sort.
+  function placePage(place) {
+    const head = ['Measure', 'Estimate', `Margin of error (${F.confidence(app.data.source.confidenceLevel)})`, 'Out of'];
+    const row = (m) => {
+      const v = app.byId[m.id];
+      const e = F.entry(v, place);
+      const denominator = v.denominator && app.byId[v.denominator];
+      return [v.name, stacked(e.text, e.kind === 'missing' ? e.reason : ''), e.margin, denominator ? stacked(F.entry(denominator, place).text, denominator.name) : ''];
+    };
+    const formats = (name) => () => { const { head: columns, rows } = placeRows(place); return F.formats(place.name, columns, rows, sourceLine())[name]; };
+    return {
+      name: place.name,
+      sections: app.data.topics.map((topic) => ({ heading: topic.name, table: { head, rows: app.data.measures.filter((m) => m.topic === topic.name).map(row) } })),
+      source: app.data.source.url ? { text: sourceLine(), href: app.data.source.url } : sourceLine(),
+      fileName: `marin-census-${place.id}`,
+      download: ['csv', 'json', 'text', 'html', 'markdown'],
+      formats: { text: formats('text'), html: formats('html'), markdown: formats('markdown'), csv: () => F.csv(app.data, [place]), json: () => placeJson([place]) },
+    };
+  }
+
+  // The shell shows the list, a place's page (?place=) or the comparison (?compare=), and says which.
+  function startPages() {
+    $('census-place').addEventListener('marin-record-page', (event) => {
+      const onList = event.detail.id === null && !event.detail.compare.length;
+      app.startTitle = onList ? 'Marin Census | Marin County' : document.title;
+      setPageTitle();
+      if (onList && !app.drawn) update();
     });
-    $('place-tables').replaceChildren(...tables);
+    // Back and Forward can land on a list with another layout or sort. This runs before the shell puts focus on the card.
+    window.addEventListener('popstate', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('place') || params.has('compare')) return;
+      const before = JSON.stringify([app.layout, app.sort]);
+      readAddress();
+      if (JSON.stringify([app.layout, app.sort]) === before) return;
+      forgetTableHead();
+      app.drawn = false;
+      update();
+    });
+    const measures = app.data.measures.filter((m) => app.data.headlineMeasures.includes(m.id)).map((m) => app.byId[m.id]);
+    window.marinRecordPage({
+      list: '#census-places',
+      page: '#census-place',
+      param: 'place',
+      noun: ['place', 'places'],
+      find: (id) => app.data.places.find((p) => p.id === id),
+      draw: placePage,
+      compare: {
+        name: (place) => place.name,
+        fields: [['Area type', (place) => place.kindLabel], ...measures.map((v) => [v.name, (place) => withMargin(F.entry(v, place))])],
+      },
+    });
   }
 
   // ---- the Data tab ------------------------------------------------------------------------------------------
@@ -369,9 +395,7 @@
   // The page title names the tab (WCAG 2.4.2); a place's own page names the place.
   function setPageTitle() {
     const tab = currentTab();
-    const place = new URLSearchParams(window.location.search).get('place');
-    if (tab === 'start' && place && app.place) document.title = `${app.place.name} | Marin Census`;
-    else document.title = tab === 'start' ? 'Marin Census | Marin County' : `${TAB_TITLES[tab]} | Marin Census`;
+    document.title = tab === 'start' ? app.startTitle : `${TAB_TITLES[tab]} | Marin Census`;
   }
 
   function syncPageTabs() {
@@ -381,30 +405,6 @@
       if (link.dataset.tab === current) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-  }
-
-  // ---- which screen ------------------------------------------------------------------------------------------
-
-  function route(focus) {
-    const code = new URLSearchParams(window.location.search).get('place');
-    const place = code && app.data.places.find((p) => p.id === code);
-    $('census-error').hidden = !(code && !place);
-    if (code && !place) $('census-error').textContent = 'Marin Census could not find that place.';
-    $('census-place').hidden = !place;
-    $('census-places').hidden = Boolean(place);
-    if (place) {
-      drawPlace(place);
-      if (focus) $('place-heading').focus();
-    } else {
-      setPageTitle();
-      if (app.column) update();
-    }
-  }
-
-  function open(code) {
-    window.history.pushState({}, '', `?place=${encodeURIComponent(code)}`);
-    route(true);
-    window.scrollTo(0, 0);
   }
 
   // ---- tables that scroll sideways ---------------------------------------------------------------------------
@@ -451,7 +451,6 @@
 
   function wireActionBars() {
     const find = (name) => document.querySelector(`[data-actions="${name}"]`);
-    const placeJson = (places) => JSON.stringify({ source: app.data.source, variables: app.data.variables, places }, null, 1) + '\n';
     const listFormats = () => { const { head, rows } = listRows(); return F.formats('Marin places', head, rows, sourceLine()); };
     const places = find('places');
     app.listActions = actionBar(places, {
@@ -461,15 +460,6 @@
       formats: listFormats,
       csv: () => F.csv(app.data, app.filtered),
       json: () => placeJson(app.filtered),
-    });
-    const place = find('place');
-    app.placeActions = actionBar(place, {
-      fileName: 'marin-census-place',
-      wholePage: true,
-      expand: '#place-table-region',
-      formats: () => { const { head, rows } = placeRows(app.place); return F.formats(app.place.name, head, rows, sourceLine()); },
-      csv: () => F.csv(app.data, [app.place]),
-      json: () => placeJson([app.place]),
     });
     actionBar(find('dataset'), {
       fileName: 'marin-census-all-places',
@@ -500,7 +490,6 @@
     }
     app.byId = Object.fromEntries(app.data.variables.map((v) => [v.id, v]));
     readAddress();
-    drawSource();
     drawData();
     wireActionBars();
     Object.assign(window.marinCensus, { data: app.data, F, el, svg, actionBar });
@@ -527,18 +516,9 @@
       app.sort = { key: event.detail.key, dir: event.detail.direction === 'ascending' ? 1 : -1 };
       update();
     });
-    const openPlace = (event) => {
-      const link = event.target.closest('a[data-place]');
-      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
-      open(link.dataset.place);
-    };
-    $('census-table').tBodies[0].addEventListener('click', openPlace);
-    $('census-cards').addEventListener('click', openPlace);
-    window.addEventListener('popstate', () => { readAddress(); route(true); });
 
     loading.hidden = true;
-    route(false); // shows the list or the place, and draws the list once
+    startPages(); // shows the list, a place or the comparison, and draws the list once
   }
 
   document.addEventListener('DOMContentLoaded', start);

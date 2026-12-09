@@ -43,11 +43,99 @@ def test_one_draw(browser, base):
     drawn = load("?view=table", "#census-table tbody tr")
     require(drawn == {"census-cards": 0, "census-rows": 32}, f"the table is drawn once on load: {drawn}")
     require(page.locator("#census-table thead th").count() == 12 and page.locator("#sort-group").is_hidden(), "a table link opens the table")
-    drawn = load("?place=marin-city", "#place-tables tbody tr")
+    drawn = load("?place=marin-city", "#census-place section tbody tr")
     require(drawn == {"census-cards": 0, "census-rows": 0}, f"a link to a place does not draw the list: {drawn}")
-    require(page.locator("#place-heading").inner_text() == "Marin City" and page.locator("#census-places").is_hidden(), "a link to a place opens the place")
-    drawn = load("?place=nowhere", "#census-cards li")
-    require(drawn == {"census-cards": 32, "census-rows": 0}, f"an unknown place draws the list once: {drawn}")
+    require(page.locator("#census-place h1").inner_text() == "Marin City" and page.locator("#census-places").is_hidden(), "a link to a place opens the place")
+    drawn = load("?compare=marin-city,novato", "#census-place tbody tr")
+    require(drawn == {"census-cards": 0, "census-rows": 0}, f"a link to a comparison does not draw the list: {drawn}")
+    drawn = load("?place=nowhere", "#census-place [role=alert]")
+    require(drawn == {"census-cards": 0, "census-rows": 0}, f"an unknown place does not draw the list: {drawn}")
+    context.close()
+
+
+def test_cards_and_compare(browser, base, errors):
+    """The shell's cards, the page each opens, and Compare."""
+    context = browser.new_context(viewport={"width": 1280, "height": 900}, permissions=["clipboard-read", "clipboard-write"])
+    page = context.new_page()
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(base + "?sort=name")
+    page.wait_for_selector("#census-cards li")
+    require(page.locator("h1 .app-title__link").count() == 1 and page.locator("h1").count() == 1, "the list's one h1 is the app's name")
+
+    # Back: the same sort and scroll, with focus on the card that was opened
+    link = page.locator("#census-cards h3 a", has_text="Tiburon")
+    link.scroll_into_view_if_needed()
+    before = page.evaluate("window.scrollY")
+    link.focus()
+    page.keyboard.press("Enter")
+    page.wait_for_selector("#census-place section tbody tr")
+    expect(page.locator("#census-place h1")).to_be_focused()
+    require(page.locator("h1:visible").all_inner_texts() == ["Tiburon"], "a place's one h1 is its name")
+    require(page.title() == "Tiburon | Marin Census", f"a place's title is its name: {page.title()!r}")
+    page.go_back()
+    expect(link).to_be_focused()
+    require("sort=name" in page.url and abs(page.evaluate("window.scrollY") - before) < 2, "Back keeps the sort and the scroll")
+    require(page.title() == "Marin Census | Marin County", f"Back restores the list's title: {page.title()!r}")
+
+    # Share: what happened is said on the card
+    def card(name):
+        return page.locator("#census-cards > li", has=page.get_by_role("link", name=name, exact=True))
+
+    shared = card("Novato")
+    shared.locator("[data-marin-action=share]").click()
+    shared.locator(".menu-panel button", has_text="Copy link").click()
+    expect(shared.locator(".action-status[role=status]")).to_contain_text("copied")
+    require("place=novato" in page.evaluate("navigator.clipboard.readText()"), "Share copies the link to the place's page")
+    require(page.locator("#census-toolbar .action-status[role=status]").inner_text() == "", "the card's message is not above the list")
+
+    # Compare: three at most, kept by the filters and the sort
+    def pick(name):
+        card(name).locator("[data-marin-action=compare]").click()
+
+    toolbar = page.locator("#census-toolbar a[data-marin-action=compare]")
+    pick("Novato")
+    require(toolbar.count() == 0, "one pick is not a comparison")
+    expect(card("Novato").locator("[data-marin-action=compare]")).to_have_attribute("aria-pressed", "true")
+    pick("Marin City")
+    expect(card("Marin City").locator(".action-status[role=status]")).to_contain_text("Compare 2 places")
+    expect(toolbar).to_have_attribute("aria-label", "Compare 2 places")
+    page.get_by_role("button", name="Population, high to low").click()
+    expect(card("Novato").locator("[data-marin-action=compare]")).to_have_attribute("aria-pressed", "true")
+    pick("Belvedere")
+    pick("Ross")
+    expect(card("Ross").locator(".action-status[role=status]")).to_contain_text("3 is the most")
+    expect(card("Ross").locator("[data-marin-action=compare]")).to_have_attribute("aria-pressed", "false")
+    toolbar.click()
+    page.wait_for_selector("#census-place tbody tr")
+    require("compare=novato,marin-city,belvedere" in page.url, f"the address holds the picks: {page.url}")
+    require(page.locator("#census-place thead th").all_inner_texts() == ["Place", "Novato", "Marin City", "Belvedere"], "a column for each place")
+    require(page.locator("#census-place tbody tr").count() == 11, "area type and the ten headline measures")
+    cells = page.locator("#census-place tbody tr", has_text="Median household income").locator("td").all_inner_texts()
+    require("\u00b1" in cells[0] and cells[2] == "$250,000 or more", f"margins show, and an open-ended value reads as one: {cells}")
+    require(page.title() == "Compare places | Marin Census", f"the comparison's title: {page.title()!r}")
+    page.locator("#census-place thead a", has_text="Novato").click()
+    page.wait_for_selector("#census-place section tbody tr")
+    require(page.locator("#census-place h1").inner_text() == "Novato", "a name in the comparison opens its place")
+    page.go_back()
+    page.get_by_role("button", name="Clear comparison").click()
+    expect(page.locator("#census-places")).to_be_visible()
+    require("compare=" not in page.url and page.locator("#census-cards [aria-pressed=true]").count() == 0, "Clear comparison clears the picks")
+
+    # an opened comparison link, cleared, draws the list
+    page.goto(base + "?compare=ross,novato")
+    page.get_by_role("button", name="Clear comparison").click()
+    expect(page.locator("#census-cards li")).to_have_count(32)
+
+    # 320 px and 200% text
+    page.set_viewport_size({"width": 320, "height": 800})
+    for query, ready in (("", "#census-cards li"), ("?place=marin-city", "#census-place tbody tr"), ("?compare=ross,novato,marin-city", "#census-place tbody tr")):
+        page.goto(base + query)
+        page.wait_for_selector(ready)
+        for size in ("100%", "200%"):
+            page.evaluate("(size) => { document.documentElement.style.fontSize = size; }", size)
+            page.wait_for_timeout(150)
+            # the app's own content: the shell's banner is the shell's to test
+            require(page.evaluate("(() => { const m = document.querySelector('main'); return m.scrollWidth <= m.clientWidth && m.getBoundingClientRect().right <= window.innerWidth; })()"), f"{query or 'the list'} scrolls sideways at 320 px, {size} text")
     context.close()
 
 
@@ -67,6 +155,7 @@ def main():
         open_page.close()
 
         test_one_draw(browser, base)
+        test_cards_and_compare(browser, base, errors)
 
         context = browser.new_context(viewport={"width": 1280, "height": 900}, accept_downloads=True, permissions=["clipboard-read", "clipboard-write"])
         page = context.new_page()
@@ -80,8 +169,8 @@ def main():
         require(page.locator("#census-table").is_hidden(), "cards should be the default view")
         require(page.locator("#census-count").inner_text() == "32 places", "default list should be 32 places")
         require(page.locator("#census-places .search-sidebar").get_by_label("Census tract").is_checked() is False, "tracts should be off by default")
-        require(cards.first.inner_text().replace("\n", " ") == "Marin County Population 257,969", "the first card is the county with its population")
-        require(page.locator("#census-places .census-source").count() == 0, "the source is not on the list page")
+        require(" ".join(cards.first.locator(".app-card__title, .app-card__figures").all_inner_texts()).replace("\n", " ") == "Marin County Population 257,969", "the first card is the county with its population")
+        require("American Community Survey" not in page.locator("#census-places").inner_text(), "the source is not on the list page")
         require(page.locator("#page-tabs a[aria-current=page]").inner_text() == "Places", "the Places tab is current")
         require(page.locator("#census-places .search-sidebar fieldset").count() == 1, "the filter column has Area types and nothing that changes the columns")
         page.get_by_role("button", name="Name, A to Z").click()
@@ -130,19 +219,19 @@ def main():
         page.fill("#census-places .search-sidebar input[type=search]", "marin city")
         expect(rows).to_have_count(1)
         page.get_by_role("link", name="Marin City").first.click()
-        page.wait_for_selector("#place-tables tbody tr")
+        page.wait_for_selector("#census-place tbody tr")
         require("place=marin-city" in page.url, "a place has its own address")
-        require(page.locator("#place-heading").inner_text() == "Marin City", "the place name is the heading")
+        require(page.locator("#census-place h1").inner_text() == "Marin City", "the place name is the heading")
         require(page.locator("#census-places").is_hidden(), "the list hides on a place's page")
-        require("90%" in page.locator("#place-tables thead").first.inner_text(), "the margin column names its confidence level")
-        require("2020\u20132024" in page.locator("#place-source-heading ~ p").inner_text(), "the source names the period")
+        require("90%" in page.locator("#census-place thead").first.inner_text(), "the margin column names its confidence level")
+        require("2020\u20132024" in page.locator("#census-place section").last.inner_text(), "the source names the period")
         # one table for each topic, each with a heading and a caption, and nothing to sort: the rows have different units
-        require(page.locator("#place-tables table").count() == 10, "the place page has a table for each topic")
-        require(page.locator("#place-tables h3").count() == 10, "each table has a heading")
-        require(page.locator("#place-tables caption").first.inner_text() == "Marin City: Population and households", "each table has a caption")
-        require(page.locator("#place-tables .sort-button").count() == 0, "the place's tables do not sort")
-        require(page.locator("#place-tables tbody tr").count() == 41, "every measure has a row")
-        require(page.locator('#place-tables th[scope="colgroup"]').count() == 0, "no heading row is squeezed into a table")
+        require(page.locator("#census-place table").count() == 10, "the place page has a table for each topic")
+        require(page.locator("#census-place section:has(table) > h2").count() == 10, "each table has a heading")
+        require(page.locator("#census-place caption").first.inner_text() == "Marin City: Population and households", "each table has a caption")
+        require(page.locator("#census-place .sort-button").count() == 0, "the place's tables do not sort")
+        require(page.locator("#census-place tbody tr").count() == 41, "every measure has a row")
+        require(page.locator('#census-place th[scope="colgroup"]').count() == 0, "no heading row is squeezed into a table")
         # the shell's buttons: Copy, Download, Share and Expand
         buttons = sorted(page.locator("#census-place .action-toolbar [data-marin-action]").evaluate_all("els => els.map(e => e.dataset.marinAction)"))
         require(buttons == ["bookmark", "copy", "download", "expand", "print", "share"], f"the place's buttons are {buttons}")
@@ -157,7 +246,7 @@ def main():
         place_lines = Path(place_download.value.path()).read_text(encoding="utf-8-sig").splitlines()
         require(len(place_lines) == 62 + 1, f"the place's CSV should have all 62 variables, has {len(place_lines) - 1}")
         page.locator(f"{place_bar} [data-marin-action=expand]").click()
-        require(page.locator("#place-table-region.is-expanded").count() == 1, "the place's table expands")
+        require(page.locator("#census-place.is-expanded").count() == 1, "the place's table expands")
         page.keyboard.press("Escape")
         page.go_back()
         page.wait_for_timeout(400)
@@ -165,17 +254,16 @@ def main():
 
         # the Places tab is home: from a place's page it returns to the list, with the filters cleared
         page.goto(base + "?place=marin-city")
-        page.wait_for_selector("#place-tables tbody tr")
+        page.wait_for_selector("#census-place tbody tr")
         page.locator('#page-tabs a[data-tab="start"]').click()
         page.wait_for_selector("#census-cards li")
         require(page.locator("#census-places").is_visible() and page.locator("#census-place").is_hidden(), "the Places tab returns to the list")
         require("place=" not in page.url, "home has no place in the address")
 
-        # the list is a directory: no ticks and no Compare
+        # the list has no ticks: Compare is a button on each card
         page.goto(base)
         page.wait_for_selector("#census-cards li")
         require(page.locator("#census-cards input[type=checkbox]").count() == 0, "the list has no ticks")
-        require(page.locator("#compare-button").count() == 0, "the list has no Compare button")
 
         # Data is always the last tab
         require(page.locator("#page-tabs a").all_inner_texts() == ["Places", "Reports", "Data"], "the tabs are Places, Reports, Data: Data is last")
@@ -443,8 +531,9 @@ def main():
         require(page.locator("#page-tabs a[aria-current=page]").inner_text() == "Places", "the Places tab brings back the list from the Data tab")
 
         page.goto(base + "?place=nowhere")
-        page.wait_for_timeout(800)
-        require(page.locator("#census-error").is_visible(), "an unknown place says so")
+        expect(page.locator("#census-place [role=alert]")).to_contain_text("This place is not in the list.")
+        page.get_by_role("link", name="All places").click()
+        page.wait_for_selector("#census-cards li")
 
         page.emulate_media(color_scheme="dark")
         page.set_viewport_size({"width": 390, "height": 800})
