@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="vendor/marinos/marinos.css">
     <link rel="stylesheet" href="assets/app.css">
     <script src="vendor/marinos/marinos.js" defer></script>
-    <script src="assets/results-line.js" defer></script>
     <script src="assets/format.js" defer></script>
     <script src="vendor/chart.min.js" defer></script>
     <script src="assets/chart.js" defer></script>
@@ -51,7 +50,7 @@
         <div id="census-places" class="search-layout" hidden>
           <div class="search-side" data-filter-column="filters.json" data-filter-name="places"></div>
           <div class="search-results">
-            <div class="mm-results-summary"><p class="app-help-text" id="census-count" tabindex="-1" data-filter-results></p></div>
+            <marin-results id="census-count" for="#census-cards"></marin-results>
             <div id="census-results-region">
               <div class="action-toolbar" id="census-toolbar">
                 <marin-sort id="sort-group" label="Sort"></marin-sort>

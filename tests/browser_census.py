@@ -166,7 +166,7 @@ def main():
 
         # cards are the default: a name and the population, sorted by population
         require(page.locator("#census-table").is_hidden(), "cards should be the default view")
-        require(page.locator("#census-count").inner_text() == "32 places", "default list should be 32 places")
+        require(page.evaluate("document.getElementById('census-count').lineText()") == "32 results", "default list should be 32 results")
         require(page.locator("#census-places .search-sidebar").get_by_label("Census tract").is_checked() is False, "tracts should be off by default")
         require(" ".join(cards.first.locator(".app-card__title, .app-card__figures").all_inner_texts()).replace("\n", " ") == "Marin County Population 257,969", "the first card is the county with its population")
         require("American Community Survey" not in page.locator("#census-places").inner_text(), "the source is not on the list page")
@@ -203,7 +203,7 @@ def main():
 
         page.locator("#census-places .search-sidebar").get_by_label("Census tract").check()
         expect(rows).to_have_count(95)
-        require(page.locator("#census-count").inner_text().startswith("95 places"), "all areas should be 95 places")
+        require(page.evaluate("document.getElementById('census-count').lineText()") == "95 results", "all areas checked narrows nothing: 95 results")
         page.get_by_role("button", name="Median household income").click()
         require(page.locator('th:has(button[data-sort-key="median-household-income"])').get_attribute("aria-sort") == "ascending", "sort should be ascending")
         page.get_by_role("button", name="Median household income").click()
