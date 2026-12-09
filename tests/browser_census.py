@@ -458,11 +458,14 @@ def main():
         require(label.startswith("Poverty rate by place (percent). ") and "highest" in label, f"the canvas has the title and the words: {label[:90]!r}")
         legend = page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).options.plugins.legend.labels.generateLabels().map((l) => l.text)")
         require(legend == ["Estimate", "90% margin of error"], f"the chart has a legend: {legend}")
+        menus = [card.locator(f"[data-marin-action={a}] + .menu-panel button").all_text_contents() for a in ("copy", "download")]
+        require(menus == [["Image", "Text", "Markdown", "JSON"], ["PNG", "CSV", "JSON"]], f"a chart copies and downloads its picture and its data: {menus}")
         require(page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).data.labels.length") == 11, "a bar for each place chosen")
         require(page.locator("#report-preview .report-chart + .table-scroll").count() == 0, "a chart has no table after it in the preview")
-        require(card.locator("marin-actions[context=chart] [data-marin-action=copy]").count() == 1, "a chart card has the shell's Copy and Download for its picture")
+        require(card.locator("marin-actions[context=chart] [data-marin-action=copy]").count() == 1, "a chart card has the shell's Copy and Download")
         with page.expect_download() as download:
             card.locator("marin-actions[context=chart] [data-marin-action=download]").click()
+            card.locator("marin-actions[context=chart] [data-marin-action=download] + .menu-panel button[data-format=png]").click()
         require(download.value.suggested_filename == "Marin Census - Poverty rate by place (percent).png", f"the PNG is named: {download.value.suggested_filename}")
         require(card.locator(".visually-hidden table tbody tr").count() == 11, "a table of the same numbers is there for a screen reader")
         require(card.locator(".visually-hidden").evaluate("(e) => e.getBoundingClientRect().width <= 1"), "and it is hidden from the eye")

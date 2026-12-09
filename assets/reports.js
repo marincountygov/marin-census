@@ -105,14 +105,14 @@
   }
 
   // A chart card as Mentions has it: an app card with the title as its heading and the chart on a canvas that has its name and
-  // its words for a screen reader. Each chart has the shell's Copy and Download buttons for its picture. Drawn from our own numbers, with DOM calls
+  // its words for a screen reader. Each chart has the shell's Copy and Download buttons for its picture and its data. Drawn from our own numbers, with DOM calls
   // that set text and never markup.
   function chartCard(chartSpec) {
     const canvas = ctx.el('canvas', { role: 'img' });
     canvas.setAttribute('aria-label', `${chartSpec.title}. ${chartSpec.summary}`);
     const card = ctx.el('section', { className: 'app-card report-chart' }, ctx.el('h3', { textContent: chartSpec.title }), ctx.el('div', { className: 'chart-box' }, canvas));
     if (chartSpec.note) card.append(ctx.el('p', { className: 'app-help-text', textContent: chartSpec.note }));
-    window.marinActions(card, { context: 'chart', for: card, actions: ['copy', 'download'], copy: ['image'], download: ['png'],
+    window.marinActions(card, { context: 'chart', for: card, actions: ['copy', 'download'],
       item: `the ${chartSpec.title} chart`, fileName: `Marin Census - ${chartSpec.title}` });
     // the same numbers as a table for a screen reader, in a wrapper that hides it from the eye
     const cell = (tag, value, scope) => { const node = ctx.el(tag, { textContent: value }); if (scope) node.setAttribute('scope', scope); return node; };
