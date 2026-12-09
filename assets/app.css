@@ -10,29 +10,6 @@
   followed by a reviewed shell release, not an edit to vendor/marinos/.
 */
 
-/* The line above the results (assets/results-line.js). */
-.mm-results-summary {
-  display: flex;
-  flex-direction: column;
-  margin: 1rem 0 0.5rem;
-}
-
-.mm-results-summary p,
-.mm-results-summary [data-filter-results] {
-  margin: 0;
-  font-size: 0.9375rem;
-  font-weight: 400;
-}
-
-.results-line__count {
-  color: var(--app-text);
-}
-
-.results-line__filters,
-.results-line__slash {
-  color: var(--app-muted);
-}
-
 /* The statistics. A value, and under it its margin of error or what it is out of. */
 .table-scroll {
   overflow-x: auto;

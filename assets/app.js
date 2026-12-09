@@ -15,7 +15,6 @@
   const F = window.MarinCensusFormat;
   const $ = (id) => document.getElementById(id);
   const DATA_URL = 'data/census.json';
-  const DEFAULT_KINDS = ['County', 'City or town', 'Census-designated place'];
   const DEFAULT_SORT = { key: 'population-total', dir: -1 };
 
   // What the Reports tab (assets/reports.js) uses from this file, once the data has loaded.
@@ -251,20 +250,6 @@
     $('census-table').tBodies[0].replaceChildren(...rows);
   }
 
-  // ---- the line above the results ----------------------------------------------------------------------------
-
-  // The count, then only the choices that narrow it beyond how the page opens.
-  function resultsLine() {
-    const state = app.column.filterState;
-    const kinds = (state.groups && state.groups.kind) || [];
-    const all = Object.values(app.data.kinds);
-    const narrowed = kinds.length && kinds.length < all.length && !(kinds.length === DEFAULT_KINDS.length && DEFAULT_KINDS.every((k) => kinds.includes(k)));
-    const filters = [];
-    if (narrowed) filters.push(window.marinResultsLine.values(kinds, ' or '));
-    if (state.search && state.search.trim()) filters.push(`“${state.search.trim()}”`);
-    return window.marinResultsLine({ count: window.marinResultsLine.count(app.filtered.length, 'place', 'places'), filters });
-  }
-
   // ---- put it on the page ------------------------------------------------------------------------------------
 
   function showLayout() {
@@ -282,7 +267,7 @@
     app.shown = shownMeasures();
     app.filtered = app.column.filter(app.data.places).slice().sort(compare);
     app.column.updateCounts(app.data.places);
-    app.column.setResults(app.filtered.length, resultsLine());
+    app.column.setResults(app.filtered.length);
     showLayout();
     if (app.layout === 'table') { drawHead(); drawRows(); } else { drawCards(); }
     writeAddress();
