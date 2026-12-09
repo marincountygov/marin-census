@@ -134,8 +134,7 @@ def test_cards_and_compare(browser, base, errors):
         for size in ("100%", "200%"):
             page.evaluate("(size) => { document.documentElement.style.fontSize = size; }", size)
             page.wait_for_timeout(150)
-            # the app's own content: the shell's banner is the shell's to test
-            require(page.evaluate("(() => { const m = document.querySelector('main'); return m.scrollWidth <= m.clientWidth && m.getBoundingClientRect().right <= window.innerWidth; })()"), f"{query or 'the list'} scrolls sideways at 320 px, {size} text")
+            require(not page.evaluate("document.documentElement.scrollWidth > window.innerWidth"), f"{query or 'the list'} scrolls sideways at 320 px, {size} text")
     context.close()
 
 

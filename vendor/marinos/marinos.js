@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "3.1.0";
-  const MARIN_UI_VERSION = "2.1.0";
+  const SHELL_VERSION = "3.1.1";
+  const MARIN_UI_VERSION = "2.1.1";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -4012,6 +4012,13 @@
       title.replaceWith(swapped);
     }
 
+    // Another tab (Reports, About) hides the thing's name with its section, so the app's name is the h1 there.
+    const tab = page.closest("[data-tab-section]");
+    if (tab) {
+      new MutationObserver(() => headerIsHeading(tab.hidden || page.hidden || !page.querySelector("h1")))
+        .observe(tab, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
     function section(heading, content) {
       const id = `record-section-${++sections}`;
       return recordElement("section", { "aria-labelledby": id }, recordElement("h2", { id }, heading), content);
@@ -4027,7 +4034,7 @@
       marinActions(group, { context: "page", for: page, expand: page, fileName: actions.fileName, ...actions });
       bar.prepend(group);
       document.title = `${name} | ${appName}`;
-      headerIsHeading(false);
+      headerIsHeading(Boolean(page.closest("[hidden]")));
       return heading;
     }
 

@@ -396,6 +396,7 @@ input[type="radio"] {
 
 .marinos-menu__toggle {
   display: inline-flex;
+  flex-wrap: wrap; /* large text on a narrow screen */
   align-items: center;
   gap: 0.4rem;
   padding: 0;
@@ -2691,7 +2692,7 @@ marin-search {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.1.0: component integration only.
+/* Marin App Shell 3.1.1: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
