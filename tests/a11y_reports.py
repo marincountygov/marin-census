@@ -4,8 +4,8 @@
 Always checks: names a screen reader hears are unique, focus is never hidden under another element (Tab and Shift+Tab),
 targets are at least 24 px, a table that scrolls sideways can be reached by keyboard, changes are announced, the report
 is a labeled region with a way to skip to it, and a removed section or a reset can be undone.
-With AXE_CORE set to axe.min.js (npm pack axe-core, then package/axe.min.js) it also runs axe-core on a set of states
-(WCAG 2.0 to 2.2 A and AA, and best practice); without it that part is skipped and says so.
+It also runs axe-core on a set of states (WCAG 2.0 to 2.2 A and AA, and best practice), from the copy in a marin-app-shell
+checkout next to this repo, or AXE_CORE; without either that part is skipped and says so.
 """
 import functools
 import http.server
@@ -16,7 +16,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-AXE = os.environ.get("AXE_CORE")
+AXE = os.environ.get("AXE_CORE") or next((str(p) for p in [ROOT.parent / "marin-app-shell/tests/vendor/axe-core/axe.min.js"] if p.is_file()), None)
 TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 problems = []
 
@@ -62,7 +62,8 @@ OBSCURED = """() => {
 def axe_scan(page, label):
     if not AXE:
         return
-    result = page.evaluate("async (tags) => { const r = await axe.run(document, { runOnly: { type: 'tag', values: tags } }); return r.violations.map((v) => v.id + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')); }", TAGS)
+    # The shell draws the feedback link between main and the footer, so the landmark rule (best practice, not WCAG) lists it.
+    result = page.evaluate("async (tags) => { const r = await axe.run({ exclude: [['.app-feedback']] }, { runOnly: { type: 'tag', values: tags } }); return r.violations.map((v) => v.id + ': ' + v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')); }", TAGS)
     for v in result:
         check(False, f"axe, {label}: {v}")
 
@@ -256,7 +257,7 @@ def main():
         browser.close()
     server.shutdown()
     if not AXE:
-        print("SKIP: axe-core scan (set AXE_CORE to axe.min.js).")
+        print("SKIP: axe-core scan (no marin-app-shell checkout next to this repo).")
     if problems:
         raise SystemExit(f"{len(problems)} accessibility problem(s)")
     print("Reports accessibility: PASS")

@@ -45,13 +45,23 @@ Charts are Marin Mentions' charts: Chart.js (`vendor/chart.min.js`, the same cop
 
 ## Accessibility of the Reports sidebar
 
-`tests/a11y_reports.py` is the test (run with `AXE_CORE=/path/to/axe.min.js` to include axe-core; `npm pack axe-core` gets it). It checks what a screen reader hears is unique (a section's fields are a `fieldset` whose legend is "Section N", and repeated controls say which section: "Move up, section 2"), focus is never under another element (the Report/Reset row does not stick), targets are 24 px, a table that scrolls sideways is a focusable named region (`watchScrollBoxes` in `assets/app.js`), changes are announced after a pause in `#report-announce`, the report is a region named by its title with a "Skip to the report" link, and a removed section or a reset has Undo. Do not use `role="group"` on a div (Pico lays it out inline-flex): use a `fieldset`. In forced colors a checked checkbox shows a mark (shell 2.4.0 and later); the test fails if it does not.
+`tests/a11y_reports.py` is the test (it runs axe-core too, with a marin-app-shell checkout next to this repo). It checks what a screen reader hears is unique (a section's fields are a `fieldset` whose legend is "Section N", and repeated controls say which section: "Move up, section 2"), focus is never under another element (the Report/Reset row does not stick), targets are 24 px, a table that scrolls sideways is a focusable named region (`watchScrollBoxes` in `assets/app.js`), changes are announced after a pause in `#report-announce`, the report is a region named by its title with a "Skip to the report" link, and a removed section or a reset has Undo. Do not use `role="group"` on a div (Pico lays it out inline-flex): use a `fieldset`. In forced colors a checked checkbox shows a mark (shell 2.4.0 and later); the test fails if it does not.
 
 ## Boundaries
 
 - Do not edit `vendor/marinos/`. Adopt a new shell with its installer and update `platform.shell`.
 - After a reviewed change to `security.json`, run `python3 scripts/sync-security-meta.py --write`.
 - Do not use "view" in button or link text. No breadcrumbs, intro text above the content, or explanatory notes unless asked.
+
+## Outside code
+
+Do not add a library, package, font, GitHub Action, container, outside script or copied code on your own. This goes for people and tools, tests included.
+
+1. Try without it: the browser, Node or Python, the App Shell, Marin UI, or something already on `marin-digital-standards/security/approved-dependencies.json`.
+2. If that does not work, stop. Fill in the request form in `marin-digital-standards/security/dependencies.md` and give it to the platform owner.
+3. Add it only after the list has it, at the exact version listed.
+
+`.github/workflows/shared-checks.yml` checks every pull request against the list. Never change that file, or hide a file from the check, to make it pass.
 
 ## Before finishing
 
