@@ -35,6 +35,12 @@ python3 "$ROOT_DIR/vendor/marinos/audit-shared-helpers.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-filter-column.py" "$ROOT_DIR" --fail
 # An h1 has one of two sizes (Marin UI 1.41.0); this lists app CSS that sets its own size and must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-h1.py" "$ROOT_DIR" --fail
+# Outside code must be on the approved list (marin-digital-standards/security/dependencies.md). GitHub runs this on every pull request too.
+if [[ -f "$ROOT_DIR/../marin-app-shell/scripts/audit-dependencies.py" && -f "$ROOT_DIR/../marin-digital-standards/security/approved-dependencies.json" ]]; then
+  python3 "$ROOT_DIR/../marin-app-shell/scripts/audit-dependencies.py" "$ROOT_DIR" --fail
+else
+  printf 'SKIP: marin-app-shell and marin-digital-standards are not next to this repo; outside code was not checked.\n' >&2
+fi
 python3 "$ROOT_DIR/vendor/marinos/audit-footer.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-header.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-links.py" "$ROOT_DIR" --fail
@@ -65,7 +71,7 @@ if [[ "$RUN_BROWSER" == 1 ]]; then
   python3 "$ROOT_DIR/tests/browser_smoke.py"
   python3 "$ROOT_DIR/tests/browser_security.py"
   python3 "$ROOT_DIR/tests/browser_census.py"
-  # Reports accessibility. With AXE_CORE set to axe.min.js (npm pack axe-core) it also runs axe-core.
+  # Reports accessibility. With a marin-app-shell checkout next to this repo it also runs axe-core.
   python3 "$ROOT_DIR/tests/a11y_reports.py"
 else
   printf 'SKIP: Browser tests not requested; run with --browser to include them.\n'
