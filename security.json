@@ -28,7 +28,7 @@
       "style-src": ["'self'"],
       "img-src": ["'self'", "data:"],
       "font-src": ["'self'"],
-      "connect-src": ["'self'", "https://marincountygov.github.io/marin-os/catalog.json", "https://marincountygov.github.io/marin-data/data/", "https://api.github.com"],
+      "connect-src": ["'self'", "https://marincountygov.github.io/marin-os/catalog.json", "https://marincountygov.github.io/marin-data/data/"],
       "object-src": ["'none'"],
       "base-uri": ["'self'"],
       "form-action": ["'self'"]
@@ -46,8 +46,7 @@
     "acceptsUserSubmittedContent": false,
     "externalDataSources": [
       "https://marincountygov.github.io/marin-os/catalog.json",
-      "https://marincountygov.github.io/marin-data/data/",
-      "https://api.github.com"
+      "https://marincountygov.github.io/marin-data/data/"
     ]
   },
   "dependencies": {

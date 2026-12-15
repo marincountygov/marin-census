@@ -9,9 +9,9 @@ import shutil
 import sys
 from urllib.parse import urlsplit
 
-from browser_smoke import ROOT, CATALOG, PULLS, serve, ready, require
+from browser_smoke import ROOT, CATALOG, DATA_URL, EMPTY_DATA, PULLS, serve, ready, require
 
-API_URL = "https://api.github.com/repos/marincountygov/APP_REPO/pulls?state=closed&sort=updated&direction=desc&per_page=100"
+API_URL = f"{DATA_URL}updates/APP_REPO.json"
 CATALOG_URL = "https://marincountygov.github.io/marin-os/catalog.json"
 BLOCKED_URL = "https://blocked.example/security-probe"
 BLOCKED_CATALOG_URL = "https://marincountygov.github.io/not-the-catalog.json"
@@ -63,8 +63,8 @@ def run(in_memory: bool = False) -> None:
                 elif route.request.url == CATALOG_URL:
                     route.fulfill(status=200, content_type="application/json", body=json.dumps(CATALOG),
                                   headers={"Access-Control-Allow-Origin": "*"})
-                elif url.hostname == "api.github.com" and url.path.endswith("/pulls"):
-                    route.fulfill(status=200, content_type="application/json", body=json.dumps(PULLS),
+                elif route.request.url.startswith(DATA_URL):
+                    route.fulfill(status=200, content_type="application/json", body=json.dumps(PULLS if "/updates/" in url.path else EMPTY_DATA),
                                   headers={"Access-Control-Allow-Origin": "*"})
                 else:
                     # Denied loads must be blocked by CSP, not merely by this test route.
@@ -94,7 +94,7 @@ def run(in_memory: bool = False) -> None:
               const allowed = [];
               for (const url of [api, catalog]) {
                 const response = await fetch(url);
-                allowed.push(response.ok && Array.isArray(await response.json()));
+                allowed.push(response.ok && (await response.json()) !== null);
               }
               let rejected = 0;
               for (const url of [denied, wrongPath]) {
@@ -113,7 +113,7 @@ def run(in_memory: bool = False) -> None:
               inline.textContent = 'window.__inlinePolicyProbe = true';
               document.body.appendChild(inline);
               const remote = document.createElement('script');
-              remote.src = 'https://api.github.com/security-probe.js';
+              remote.src = 'https://blocked.example/security-probe.js';
               document.body.appendChild(remote);
               const style = document.createElement('style');
               style.textContent = 'body { --policy-probe: allowed; }';
