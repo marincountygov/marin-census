@@ -435,7 +435,8 @@ def main():
             page.wait_for_timeout(600)
         require("Opened" in page.locator("#report-status").inner_text(), "a saved report file opens")
 
-        # charts: any of the section's measures, each a Chart.js card with a title and a legend, as in Mentions
+        # charts: any of the section's measures, each a card drawn by the shared chart code, as in Mentions
+        chart_data = "(n) => document.querySelectorAll('#report-preview .marin-chart')[n].marinChart.data"
         page.goto(base + "#reports")
         page.wait_for_selector(".report-section")
         sec = page.locator(".report-section").first
@@ -451,24 +452,30 @@ def main():
         require(page.locator("#report-preview .report-chart").count() == 0, "clearing the chart measures clears the charts")
         sec.locator('[data-chart-measure="poverty-rate"]').check()
         card = page.locator("#report-preview .report-chart")
+        page.wait_for_selector("#report-preview .marin-chart svg[role=img]")
         require(card.count() == 1 and card.evaluate("(c) => c.classList.contains('app-card')"), "a chart is an app card, as in Mentions")
         require(card.locator("h3").text_content() == "Poverty rate by place (percent)", "the card heading is the chart's title")
-        require(card.locator("canvas[role=img]").count() == 1, "the chart is a canvas with a role")
-        label = card.locator("canvas").get_attribute("aria-label")
-        require(label.startswith("Poverty rate by place (percent). ") and "highest" in label, f"the canvas has the title and the words: {label[:90]!r}")
-        legend = page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).options.plugins.legend.labels.generateLabels().map((l) => l.text)")
-        require(legend == ["Estimate", "90% margin of error"], f"the chart has a legend: {legend}")
+        require(card.evaluate("(c) => c.querySelector('h3').nextElementSibling.matches('marin-actions[context=chart]')"), "the chart buttons are right under the heading")
+        require(card.locator("svg[role=img]").get_attribute("aria-label") == "Poverty rate by place (percent)", "the chart is an image named by its title")
+        sentence = card.locator(".marin-chart__summary").inner_text()
+        require(sentence == "Largest: Fairfax at 12.1%, of 11 shown.", f"the shared code writes the sentence from the numbers: {sentence!r}")
+        drawn = page.evaluate(chart_data, 0)
+        require(drawn["unit"] == "Percent, ± 90% margin of error" and all(m for m in drawn["series"][0]["margins"]), f"each bar has its margin of error, and the line under the axis says its level: {drawn['unit']}")
+        require(len(drawn["labels"]) == 11, "a bar for each place chosen")
+        buttons = card.locator("marin-actions[context=chart] [data-marin-action]").evaluate_all("(list) => list.map((b) => b.dataset.marinAction)")
+        require(buttons == ["copy", "download", "expand"], f"a chart has Copy, Download and Fullscreen: {buttons}")
         menus = [card.locator(f"[data-marin-action={a}] + .menu-panel button").all_text_contents() for a in ("copy", "download")]
-        require(menus == [["Image", "Text", "Markdown", "JSON"], ["PNG", "CSV", "JSON"]], f"a chart copies and downloads its picture and its data: {menus}")
-        require(page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).data.labels.length") == 11, "a bar for each place chosen")
+        require(menus == [["Image", "Text", "Markdown", "JSON"], ["PNG", "SVG", "CSV", "JSON"]], f"a chart copies and downloads its picture and its data: {menus}")
         require(page.locator("#report-preview .report-chart + .table-scroll").count() == 0, "a chart has no table after it in the preview")
-        require(card.locator("marin-actions[context=chart] [data-marin-action=copy]").count() == 1, "a chart card has the shell's Copy and Download")
         with page.expect_download() as download:
             card.locator("marin-actions[context=chart] [data-marin-action=download]").click()
             card.locator("marin-actions[context=chart] [data-marin-action=download] + .menu-panel button[data-format=png]").click()
         require(download.value.suggested_filename == "Marin Census - Poverty rate by place (percent).png", f"the PNG is named: {download.value.suggested_filename}")
-        require(card.locator(".visually-hidden table tbody tr").count() == 11, "a table of the same numbers is there for a screen reader")
-        require(card.locator(".visually-hidden").evaluate("(e) => e.getBoundingClientRect().width <= 1"), "and it is hidden from the eye")
+        require(card.locator(".marin-chart__data tbody tr").count() == 11, "the chart's Data table has the same numbers")
+        card.locator("marin-actions[context=chart] [data-marin-action=expand]").click()
+        require(card.evaluate("(c) => c.classList.contains('is-expanded')"), "Fullscreen opens the chart card")
+        page.keyboard.press("Escape")
+        require(not card.evaluate("(c) => c.classList.contains('is-expanded')"), "Escape closes it")
         # several charts: one for each measure chosen
         sec.locator('[data-chart-measure="median-age"]').check()
         require(page.locator("#report-preview .report-chart").count() == 2, "a second measure makes a second chart")
@@ -476,8 +483,9 @@ def main():
         titles = page.locator("#report-preview .report-chart h3").all_text_contents()
         require(titles == ["Median age by place (years)", "Poverty rate by place (percent)"], f"charts follow the order of the data: {titles}")
         sec.locator('[data-field="margins"]').uncheck()
-        legend = page.evaluate("() => Chart.getChart(document.querySelector('#report-preview canvas')).options.plugins.legend.labels.generateLabels().map((l) => l.text)")
-        require(legend == ["Estimate"], f"no margin entry in the legend without margins: {legend}")
+        page.wait_for_selector("#report-preview .marin-chart svg[role=img]")
+        drawn = page.evaluate(chart_data, 0)
+        require(drawn["unit"] == "Years" and drawn["series"][0]["margins"] is None, f"no margins and no margin words when margins are off: {drawn['unit']}")
         sec.locator('[data-field="margins"]').check()
         sec.locator('[data-field="chart"]').select_option("columns")
         require(page.locator("#report-preview .report-chart").count() == 2, "columns keep both charts")
@@ -501,7 +509,7 @@ def main():
         sec.locator('[data-all="chart"]').check()
         sec.locator('[data-all="chart"]').uncheck()
         sec.locator('[data-chart-measure="median-household-income"]').check()
-        require(page.locator("#report-preview canvas").count() == 0 and "no exact value" in page.locator("#report-preview").inner_text(), "a chart with nothing to draw says so")
+        require(page.locator("#report-preview .marin-chart").count() == 0 and "no exact value" in page.locator("#report-preview").inner_text(), "a chart with nothing to draw says so")
 
         # a report file is untrusted: markup in it is shown as text and never runs
         evil = '{"schema":"1.0","title":"<img src=x onerror=window.__xss=1>","sections":[{"type":"table","title":"<script>window.__xss=1</script>","head":["<b>Measure</b>","V"],"rows":[["<iframe src=javascript:window.__xss=1></iframe>","<a href=javascript:window.__xss=1>x</a>"]]}],"sources":[{"label":"Source <i>x</i>","url":"javascript:window.__xss=1"}]}'

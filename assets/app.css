@@ -405,13 +405,19 @@ fieldset.report-fields > legend {
   padding: 0;
 }
 
-/* A chart in the report is a card like the ones in Marin Mentions: the title, the chart on a canvas, a download button. */
+/* A chart in the report is a card like the ones in Marin Mentions: the title, the chart buttons, then the chart. */
 .report-chart {
   margin: 1rem 0;
 }
 
-.report-chart canvas {
-  max-width: 100%;
+/* Hold each chart's space until the shared chart code has drawn it, so the report below does not jump.
+   The heights are about what a drawn chart takes; bars grow with the number of places (--bars). */
+.report-chart-box--bars:empty {
+  min-height: calc(var(--bars, 10) * 1.9rem + 8rem);
+}
+
+.report-chart-box--columns:empty {
+  min-height: 27rem;
 }
 
 /* The Charts items of the Copy and Download menus show only when the report has charts; the menu's button style would otherwise override hidden. */

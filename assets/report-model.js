@@ -110,7 +110,7 @@
     if (spec.bars.length) {
       const picture = (chartImage && chartImage(spec.key)) || { image: '', width: 0, height: 0 };
       table.chart = {
-        kind: spec.kind, title: spec.title, summary: spec.summary, labels: spec.bars.map((b) => b.label),
+        kind: spec.kind, title: spec.title, summary: C.sentence(spec), labels: spec.bars.map((b) => b.label),
         series: [{ name: variable.name, values: spec.bars.map((b) => b.value) }],
         image: picture.image, width: picture.width, height: picture.height,
       };
