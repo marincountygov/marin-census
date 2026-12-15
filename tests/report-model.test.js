@@ -132,7 +132,7 @@ test('each charted measure follows the section as a chart with a table of its ow
   assert.deepEqual(first.head, ['Place', 'Total population']);
   assert.equal(first.rows.length, 2);
   assert.equal(first.chart.image, 'data:image/png;base64,AAAA');
-  assert.match(first.chart.summary, /^Total population for 2 places: highest /);
+  assert.match(first.chart.summary, /^Largest: .+, of \d+ shown\.$/, 'the shared chart code\'s sentence');
   assert.deepEqual(M.decode(M.encode(data, [sec]), data), [M.clean(data, sec)]);
   assert.ok(!M.encode(data, [section()]).includes('|b|'), 'a section with no chart keeps the short form');
 });

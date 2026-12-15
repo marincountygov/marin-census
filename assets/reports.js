@@ -85,41 +85,59 @@
 
   let built = null; // the report object last made from the sections
 
-  // The charts drawn in the preview (Chart.js, as in Marin Mentions). A chart's picture (a PNG) is taken from the drawn
-  // chart when a report is made for Copy or Download, so it is always the chart as it is on the page now.
+  // The charts drawn in the preview, by the shared chart code (marincharts.js). Copy and Download make the report at once
+  // and cannot wait for a picture, so each chart's picture (a PNG) is made as soon as the chart is drawn, and kept by what
+  // it draws.
   let live = [];
   const pictures = new Map();
 
-  function capturePictures() {
-    live.forEach(({ canvas, spec }) => {
-      if (canvas.isConnected && canvas.clientWidth) pictures.set(spec.key, window.MarinCensusChart.exportImage(canvas, spec.title));
-    });
+  const dataUrl = (blob) => new Promise((resolve) => {
+    if (!blob) { resolve(''); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => resolve('');
+    reader.readAsDataURL(blob);
+  });
+
+  // The picture is drawn at twice its size; the report core keeps one up to 400000 characters, so a bigger one is drawn
+  // again at its own size, and left out if it is still too big.
+  async function makePicture(chart, key) {
+    const blob = await chart.picture();
+    if (!blob) return;
+    const bitmap = await createImageBitmap(blob);
+    const width = Math.round(bitmap.width / 2);
+    const height = Math.round(bitmap.height / 2);
+    let image = await dataUrl(blob);
+    if (image.length > 390000) {
+      const small = document.createElement('canvas');
+      small.width = width;
+      small.height = height;
+      small.getContext('2d').drawImage(bitmap, 0, 0, width, height);
+      image = await new Promise((resolve) => small.toBlob((one) => dataUrl(one).then(resolve), 'image/png'));
+      if (image.length > 390000) image = '';
+    }
+    bitmap.close();
+    pictures.set(key, { image, width, height });
   }
 
   function currentReport() {
     if (state.opened) return state.opened;
-    capturePictures();
     built = M.buildReport(state.data, ctx.F, reportSections(), { title: state.title, prepared: window.marinReports.pacificToday(), chartImage: (key) => pictures.get(key) || null });
     const made = window.marinReports.create(built);
     return made.errors.length ? null : made.report;
   }
 
-  // A chart card as Mentions has it: an app card with the title as its heading and the chart on a canvas that has its name and
-  // its words for a screen reader. Each chart has the shell's Copy and Download buttons for its picture and its data. Drawn from our own numbers, with DOM calls
-  // that set text and never markup.
+  // A chart card as Mentions has it: an app card with the title as its heading, the shell's chart buttons (Copy, Download
+  // and Fullscreen) right under it, then the chart. The shared code writes the sentence, the Data table and the readout
+  // from the numbers. Until it has drawn, the empty box holds the chart's space (`--bars` sets the height of bars).
   function chartCard(chartSpec) {
-    const canvas = ctx.el('canvas', { role: 'img' });
-    canvas.setAttribute('aria-label', `${chartSpec.title}. ${chartSpec.summary}`);
-    const card = ctx.el('section', { className: 'app-card report-chart' }, ctx.el('h3', { textContent: chartSpec.title }), ctx.el('div', { className: 'chart-box' }, canvas));
+    const card = ctx.el('section', { className: 'app-card report-chart' }, ctx.el('h3', { textContent: chartSpec.title }));
+    window.marinActions(card, { context: 'chart', for: card, expand: card, item: `the ${chartSpec.title} chart`, fileName: `Marin Census - ${chartSpec.title}` });
+    const box = ctx.el('div', { className: `report-chart-box report-chart-box--${chartSpec.kind}` });
+    box.style.setProperty('--bars', String(chartSpec.bars.length));
+    card.append(box);
     if (chartSpec.note) card.append(ctx.el('p', { className: 'app-help-text', textContent: chartSpec.note }));
-    window.marinActions(card, { context: 'chart', for: card, actions: ['copy', 'download'],
-      item: `the ${chartSpec.title} chart`, fileName: `Marin Census - ${chartSpec.title}` });
-    // the same numbers as a table for a screen reader, in a wrapper that hides it from the eye
-    const cell = (tag, value, scope) => { const node = ctx.el(tag, { textContent: value }); if (scope) node.setAttribute('scope', scope); return node; };
-    const table = ctx.el('table', {}, ctx.el('thead', {}, ctx.el('tr', {}, cell('th', 'Place', 'col'), cell('th', chartSpec.title, 'col'))), ctx.el('tbody', {}, chartSpec.bars.map((b) => ctx.el('tr', {}, cell('th', b.label, 'row'), cell('td', b.detail)))));
-    table.setAttribute('aria-label', `Data for ${chartSpec.title}`);
-    card.append(ctx.el('div', { className: 'visually-hidden' }, table));
-    return { card, canvas };
+    return { card, box };
   }
 
   // The preview is drawn from the report itself, which is plain data (a title, sections of heads and rows, sources), with
@@ -131,19 +149,21 @@
     region.replaceChildren(text('h2', report.title));
     if (report.prepared) region.append(text('p', `Prepared ${window.marinReports.formatDate(report.prepared)}`));
     if (report.filters) region.append(text('p', report.filters));
-    live.forEach(({ chart }) => chart.destroy());
+    live.forEach((chart) => chart.destroy());
     live = [];
     report.sections.forEach((section, index) => {
       if (section.title) region.append(text('h3', section.title));
       const spec = !state.opened && built && built.sections[index] && built.sections[index]._chartSpec;
-      if (spec && spec.bars.length && window.Chart) {
-        const { card, canvas } = chartCard(spec);
+      if (spec && spec.bars.length) {
+        const { card, box } = chartCard(spec);
         region.append(card);
-        const item = { canvas, spec, chart: window.MarinCensusChart.render(ctx.F, canvas, spec) };
-        live.push(item);
-        return; // the chart's own table stays in Copy and Download, not in the preview
+        card.addEventListener('marin-chart-drawn', (event) => { if (event.target.marinChart) makePicture(event.target.marinChart, spec.key); });
+        Promise.resolve(window.marinChart(box, window.MarinCensusChart.data(spec)))
+          .then((chart) => { if (box.isConnected) live.push(chart); else chart.destroy(); })
+          .catch(() => box.replaceChildren(text('p', window.MarinCensusChart.sentence(spec))));
+        return; // the chart's own table stays in Copy and Download, and in the chart's Data table
       } else if (spec) {
-        region.append(text('p', spec.summary)); // no bar to draw
+        region.append(text('p', window.MarinCensusChart.sentence(spec))); // no bar to draw
       } else if (section.chart && section.chart.summary) {
         region.append(text('p', section.chart.summary)); // a chart in a saved file: its sentence; its picture is not drawn
       }

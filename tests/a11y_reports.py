@@ -212,17 +212,22 @@ def main():
             page.locator("#add-section").click()
             page.locator(".report-section").last.locator('[data-field="chart"]').select_option("bars")
             page.wait_for_timeout(400)
-            names = page.evaluate("[...document.querySelectorAll('#report-preview canvas')].map((c) => [c.getAttribute('role'), c.getAttribute('aria-label'), c.closest('.app-card').querySelector('h3').textContent])")
-            check(len(names) == 3 and all(r == "img" and l.startswith(h + ". ") for r, l, h in names), f"{scheme}: each of the {len(names)} charts is an image named by its title and described")
+            page.wait_for_function("document.querySelectorAll('#report-preview .marin-chart svg[role=img]').length === 3")
+            names = page.evaluate("[...document.querySelectorAll('#report-preview .report-chart')].map((c) => [c.querySelector('.marin-chart svg').getAttribute('role'), c.querySelector('.marin-chart svg').getAttribute('aria-label'), c.querySelector('h3').textContent, c.querySelector('.marin-chart__summary').textContent])")
+            check(len(names) == 3 and all(r == "img" and l == h and s for r, l, h, s in names), f"{scheme}: each of the {len(names)} charts is an image named by its title, with its sentence")
             ratios = page.evaluate(r"""() => {
                 const parse = (c) => c.match(/[\d.]+/g).slice(0, 3).map(Number);
                 const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
                 const ratio = (a, b) => { const x = lum(parse(a)), y = lum(parse(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
                 const card = document.querySelector('#report-preview .app-card');
                 const bg = getComputedStyle(card).backgroundColor;
-                return { bar: ratio('rgb(7, 119, 207)', bg), text: ratio(Chart.defaults.color, bg) };
+                const svg = card.querySelector('.marin-chart svg');
+                const bar = getComputedStyle(svg.querySelector('.marin-chart__mark')).fill;
+                const words = [...svg.querySelectorAll('text')].map((t) => ratio(getComputedStyle(t).fill, bg));
+                const margin = getComputedStyle(svg.querySelector('line.marin-chart__text')).stroke;
+                return { bar: ratio(bar, bg), text: Math.min(...words), margin: ratio(margin, bg) };
             }""")
-            check(ratios["bar"] >= 3 and ratios["text"] >= 4.5, f"{scheme}: chart contrast {ratios}")
+            check(ratios["bar"] >= 3 and ratios["margin"] >= 3 and ratios["text"] >= 4.5, f"{scheme}: chart contrast {ratios}")
             axe_scan(page, f"report with two charts, {scheme}")
             context.close()
 
